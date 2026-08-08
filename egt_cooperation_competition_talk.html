@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="合作与竞争的演化博弈论正式版讲稿：从基本概念、ESS、复制动态与五种合作机制，到 ABM 和高阶网络前沿">
+  <title>合作与竞争的演化博弈论｜正式版讲稿</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      chtml: { scale: 0.96 },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #211915;
+      --bg-soft: #2d241d;
+      --surface: #34281f;
+      --surface-2: #4b3728;
+      --surface-glass: rgba(45, 36, 29, .9);
+      --text: #fff4eb;
+      --body: #e5d3c5;
+      --muted: #b89f8c;
+      --line: rgba(244, 186, 142, .18);
+      --blue: #f4ba8e;
+      --purple: #c9956e;
+      --taupe: #8a7160;
+      --cyan: #e0a164;
+      --gold: #f2c078;
+      --rose: #e69c83;
+      --green: #c8b18f;
+      --formula: rgba(106, 58, 19, .22);
+      --shadow: 0 22px 70px rgba(20, 12, 7, .34);
+      --radius: 18px;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3ece6;
+      --bg-soft: #e8ddd4;
+      --surface: #fffdfb;
+      --surface-2: #f6eee8;
+      --surface-glass: rgba(255, 253, 251, .92);
+      --text: #2d241d;
+      --body: #5e493a;
+      --muted: #765f4f;
+      --line: rgba(75, 55, 40, .17);
+      --blue: #8b4b1a;
+      --purple: #6a3a13;
+      --taupe: #8a7160;
+      --cyan: #875936;
+      --gold: #94551f;
+      --rose: #9d4d37;
+      --green: #6f6447;
+      --formula: rgba(106, 58, 19, .075);
+      --shadow: 0 18px 55px rgba(75, 55, 40, .14);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 4% 2%, rgba(106,58,19,.24), transparent 30rem),
+        radial-gradient(circle at 96% 14%, rgba(244,186,142,.11), transparent 33rem),
+        linear-gradient(180deg, var(--bg), var(--bg-soft));
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.82;
+      letter-spacing: .008em;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+    }
+    strong { color: var(--text); }
+    button, input { font: inherit; }
+    ::selection { background: rgba(244,186,142,.32); }
+    .skip-link {
+      position: fixed; top: 8px; left: 8px; z-index: 100; transform: translateY(-150%);
+      padding: 7px 11px; border-radius: 8px; background: #dbeafe; color: #07111f;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .progress {
+      position: fixed; inset: 0 auto auto 0; z-index: 90; width: 0; height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--purple), var(--cyan));
+    }
+
+    .wide { width: min(1480px, calc(100% - 48px)); margin-inline: auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 80; border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 83%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .topbar-inner { min-height: 60px; display: flex; align-items: center; gap: 16px; }
+    .brand { color: var(--text); font-size: .78rem; font-weight: 900; letter-spacing: .16em; white-space: nowrap; }
+    .topnav { margin-left: auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .topnav::-webkit-scrollbar { display: none; }
+    .topnav a { padding: 7px 10px; border-radius: 999px; color: var(--muted); font-size: .78rem; white-space: nowrap; }
+    .topnav a:hover { color: var(--text); background: var(--surface-glass); text-decoration: none; }
+    .theme-toggle {
+      flex: 0 0 auto; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px;
+      color: var(--text); background: var(--surface-glass); cursor: pointer;
+    }
+
+    .hero {
+      position: relative; isolation: isolate; display: grid; align-items: center;
+      min-height: calc(100svh - 60px); padding: clamp(64px, 9vh, 120px) 0;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: ""; position: absolute; z-index: -2; right: -8%; top: 50%;
+      width: min(58vw, 760px); aspect-ratio: 1; transform: translateY(-50%);
+      border: 1px solid rgba(244,186,142,.14); border-radius: 50%;
+      box-shadow: inset 0 0 0 8vw rgba(106,58,19,.055), inset 0 0 0 16vw rgba(138,113,96,.035);
+    }
+    .hero::after {
+      content: ""; position: absolute; z-index: -3; left: 22%; top: 47%;
+      width: min(64vw, 900px); height: min(34vw, 470px); transform: translateY(-50%);
+      background: radial-gradient(ellipse, rgba(106,58,19,.28), transparent 68%);
+      filter: blur(24px);
+    }
+    .hero-stage {
+      position: relative; width: 100%; display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(390px, .88fr);
+      align-items: center; gap: clamp(28px, 4vw, 72px);
+    }
+    .hero-title::before {
+      content: ""; display: block; width: clamp(54px, 7vw, 96px); height: 3px;
+      margin-bottom: clamp(24px, 4vh, 46px); background: var(--blue);
+    }
+    h1 {
+      margin: 0; max-width: 1300px;
+      font-size: clamp(4.7rem, 7.2vw, 7.7rem); line-height: .88; letter-spacing: -.065em;
+    }
+    .title-line { display: block; }
+    .title-line + .title-line { margin-top: .08em; }
+    .gradient { background: linear-gradient(108deg, var(--blue), var(--purple) 55%, var(--cyan)); color: transparent; -webkit-background-clip: text; background-clip: text; }
+    .evolution-visual {
+      position: relative; justify-self: end; width: min(100%, 590px); aspect-ratio: 1;
+      border-radius: 50%; outline: none;
+      background:
+        radial-gradient(circle, rgba(106,58,19,.16) 0 35%, transparent 36%),
+        radial-gradient(circle, transparent 0 64%, rgba(244,186,142,.055) 65% 65.4%, transparent 65.8%);
+    }
+    .evolution-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .evolution-equation {
+      position: absolute; left: 50%; bottom: 7%; z-index: 3; transform: translate(-50%, 8px);
+      padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px;
+      color: var(--body); background: var(--surface-glass); box-shadow: var(--shadow);
+      font-size: .8rem; white-space: nowrap; opacity: 0; transition: opacity .25s ease, transform .25s ease;
+      pointer-events: none;
+    }
+    .evolution-visual:hover .evolution-equation,
+    .evolution-visual:focus-visible .evolution-equation { opacity: 1; transform: translate(-50%, 0); }
+
+    .study-layout {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1120px);
+      justify-content: center;
+      gap: 46px;
+      align-items: start;
+      padding-bottom: 90px;
+    }
+    .rail { position: sticky; top: 88px; max-height: calc(100vh - 110px); overflow: auto; scrollbar-width: thin; }
+    .rail-block { padding: 17px 0; border-top: 1px solid var(--line); }
+    .rail-block:first-child { border-top: 0; }
+    .rail-title { margin: 0 0 11px; color: var(--muted); font-size: .68rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+    .chapter-nav { display: grid; gap: 2px; }
+    .chapter-nav a { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 8px 9px; border-radius: 10px; color: var(--muted); font-size: .82rem; line-height: 1.4; }
+    .chapter-nav a span { color: var(--purple); font-weight: 900; }
+    .chapter-nav a:hover, .chapter-nav a.active { color: var(--text); background: var(--surface-glass); text-decoration: none; }
+    .rail-list { margin: 0; padding: 0; list-style: none; }
+    .rail-list li { padding: 5px 0; color: var(--muted); font-size: .78rem; line-height: 1.55; }
+    .rail-list strong { display: block; font-size: .8rem; }
+    .manuscript { min-width: 0; }
+    .chapter { scroll-margin-top: 82px; padding: 56px 0 62px; border-top: 1px solid var(--line); }
+    .chapter:first-child { border-top: 0; padding-top: 18px; }
+    .chapter-mark { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--cyan); font-size: .74rem; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
+    .chapter-mark::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    h2 { margin: 0 0 14px; font-size: clamp(2rem, 4vw, 3.35rem); line-height: 1.08; letter-spacing: -.045em; }
+    h3 { margin: 34px 0 12px; font-size: 1.3rem; line-height: 1.35; letter-spacing: -.018em; }
+    h4 { margin: 25px 0 8px; font-size: 1.02rem; }
+    p { margin: 0 0 17px; color: var(--body); }
+    .chapter-lede { margin-bottom: 28px; color: var(--text); font-size: 1.1rem; line-height: 1.75; }
+    .dropcap::first-letter { float: left; margin: .09em .12em 0 0; color: var(--blue); font-size: 4.2rem; font-weight: 900; line-height: .75; }
+    .source-line { margin-top: 12px; color: var(--muted); font-size: .8rem; }
+    .source-line a { font-weight: 800; }
+
+    .logic-strip { display: grid; grid-template-columns: repeat(5, 1fr); margin: 30px 0 8px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    .logic-step { position: relative; min-height: 145px; padding: 18px 15px; background: var(--surface-glass); border-right: 1px solid var(--line); }
+    .logic-step:last-child { border-right: 0; }
+    .logic-step time { display: block; margin-bottom: 8px; color: var(--purple); font-size: .75rem; font-weight: 900; }
+    .logic-step strong { display: block; margin-bottom: 6px; font-size: .88rem; }
+    .logic-step p { margin: 0; color: var(--muted); font-size: .76rem; line-height: 1.55; }
+
+    .concept-chain {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 28px 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+      background: var(--surface-glass);
+    }
+    .concept-item { position: relative; padding: 22px 24px; border-right: 1px solid var(--line); }
+    .concept-item:last-child { border-right: 0; }
+    .concept-item::after { content: "→"; position: absolute; right: -11px; top: 50%; z-index: 2; transform: translateY(-50%); color: var(--blue); background: var(--surface); padding: 2px; font-weight: 900; }
+    .concept-item:last-child::after { display: none; }
+    .concept-item small { display: block; margin-bottom: 5px; color: var(--purple); font-weight: 900; letter-spacing: .1em; }
+    .concept-item strong { display: block; margin-bottom: 7px; }
+    .concept-item p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.65; }
+
+    .relation-band {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch;
+      margin: 28px 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+      background: var(--surface-glass);
+    }
+    .relation-cell { padding: 22px 24px; }
+    .relation-cell strong { display: block; margin-bottom: 7px; color: var(--blue); }
+    .relation-cell p { margin: 0; font-size: .86rem; color: var(--muted); }
+    .relation-arrow { display: grid; place-items: center; padding: 0 10px; color: var(--purple); border-inline: 1px solid var(--line); font-weight: 900; }
+
+    .mechanism { padding: 4px 0 14px; }
+    .mechanism + .mechanism { border-top: 1px solid var(--line); }
+    .mechanism-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .mechanism-head h3 { margin-bottom: 4px; }
+    .rule-pill { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--cyan); background: var(--formula); font-size: .76rem; font-weight: 900; }
+
+    .network-status { display: flex; justify-content: space-between; gap: 14px; align-items: center; padding: 12px 22px 17px; border-top: 1px solid var(--line); }
+    .network-status strong { color: var(--cyan); }
+    .network-legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: .75rem; }
+    .legend-dot { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; vertical-align: 0; }
+    .legend-dot.c { background: #f4ba8e; }
+    .legend-dot.d { background: #6a3a13; border: 1px solid #8a7160; }
+
+    .comparison-table td:first-child { width: 20%; color: var(--text); font-weight: 800; }
+    .comparison-table td:nth-child(2), .comparison-table td:nth-child(3) { width: 40%; }
+
+    .formula {
+      margin: 24px 0; padding: 22px 24px; overflow-x: auto;
+      border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 4px 16px 16px 4px;
+      background: var(--formula);
+    }
+    .formula.purple-border { border-left-color: var(--purple); }
+    .formula.gold-border { border-left-color: var(--gold); }
+    .formula-label { margin-bottom: 9px; color: var(--blue); font-size: .7rem; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+    .purple-border .formula-label { color: var(--purple); }
+    .gold-border .formula-label { color: var(--gold); }
+    .formula p:last-child { margin-bottom: 0; }
+    mjx-container[display="true"] { margin: .85em 0 !important; }
+    .variable-note {
+      display: flex; flex-wrap: wrap; gap: 7px 22px;
+      margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line);
+      color: var(--muted); font-size: .78rem; line-height: 1.6;
+    }
+    .variable-note span { white-space: normal; }
+    .variable-note mjx-container { color: var(--blue); }
+    .paper-story > .variable-note { margin: 12px 0 18px; }
+    .abm-step .variable-note { margin-top: 12px; }
+
+    .plain-note { margin: 23px 0; padding: 17px 20px; border-left: 3px solid var(--cyan); background: rgba(224,161,100,.075); color: var(--body); }
+    .plain-note strong { color: var(--cyan); }
+    .caution { border-left-color: var(--gold); background: rgba(242,192,120,.08); }
+    .caution strong { color: var(--gold); }
+    .correction { border-left-color: var(--rose); background: rgba(230,156,131,.075); }
+    .correction strong { color: var(--rose); }
+
+    .table-wrap { margin: 24px 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 13px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); background: rgba(244,186,142,.035); font-size: .71rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .payoff th:not(:first-child), .payoff td:not(:first-child) { text-align: center; }
+    .mechanism-table td:nth-child(3) { color: var(--cyan); font-weight: 800; white-space: nowrap; }
+
+    details { margin: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    summary { position: relative; padding: 15px 42px 15px 0; color: var(--text); cursor: pointer; list-style: none; font-weight: 800; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; position: absolute; right: 5px; top: 9px; color: var(--purple); font-size: 1.4rem; transition: transform .2s ease; }
+    details[open] summary::after { transform: rotate(45deg); }
+    .details-body { padding: 2px 0 14px; }
+
+    .phase-panel { margin: 28px 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-glass); box-shadow: var(--shadow); }
+    .phase-head { display: flex; justify-content: space-between; gap: 18px; padding: 18px 22px 0; }
+    .phase-head strong { font-size: .9rem; }
+    .phase-controls { display: flex; gap: 15px; flex-wrap: wrap; }
+    .control { display: grid; grid-template-columns: 20px 100px 34px; align-items: center; gap: 7px; color: var(--muted); font-size: .76rem; }
+    .control output { color: var(--cyan); font-variant-numeric: tabular-nums; text-align: right; }
+    input[type="range"] { width: 100%; accent-color: var(--purple); }
+    canvas { display: block; width: 100%; height: 300px; }
+    .phase-caption { padding: 0 22px 18px; color: var(--muted); font-size: .8rem; }
+
+    .paper-story { position: relative; margin: 10px 0 0; padding: 34px 0 40px 88px; border-top: 1px solid var(--line); }
+    .paper-story:first-of-type { margin-top: 28px; }
+    .paper-year { position: absolute; left: 0; top: 32px; color: var(--purple); font-size: 1.5rem; font-weight: 950; letter-spacing: -.035em; }
+    .paper-kicker { margin-bottom: 5px; color: var(--cyan); font-size: .72rem; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; }
+    .paper-story h3 { margin: 0 0 7px; font-size: 1.45rem; }
+    .paper-authors { color: var(--muted); font-size: .82rem; }
+    .paper-story h4 { color: var(--text); }
+    .paper-verdict { margin-top: 20px; padding: 14px 16px; border-left: 3px solid var(--purple); background: rgba(201,149,110,.08); color: var(--body); }
+    .paper-verdict strong { color: var(--purple); }
+
+    .derivation-sequence { counter-reset: derivation; margin: 18px 0; }
+    .math-step { counter-increment: derivation; position: relative; padding: 0 0 24px 46px; }
+    .math-step:last-child { padding-bottom: 4px; }
+    .math-step::before {
+      content: counter(derivation); position: absolute; left: 0; top: 1px; width: 28px; height: 28px;
+      display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%;
+      color: var(--blue); background: var(--surface-glass); font-size: .75rem; font-weight: 900;
+    }
+    .math-step::after { content: ""; position: absolute; left: 13px; top: 34px; bottom: 3px; width: 1px; background: var(--line); }
+    .math-step:last-child::after { display: none; }
+    .math-step h4 { margin: 0 0 8px; }
+    .math-step p:last-child { margin-bottom: 0; }
+
+    .meaning {
+      margin: 18px 0 25px; padding: 16px 19px; border-left: 3px solid var(--blue);
+      background: rgba(244,186,142,.065); color: var(--body);
+    }
+    .meaning strong { color: var(--blue); }
+
+    .paper-deep { margin-top: 30px; }
+    .paper-deep > h3 { margin-top: 44px; }
+    .paper-figure {
+      margin: 28px 0 32px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius);
+      background: #fff; box-shadow: var(--shadow); overflow: hidden;
+    }
+    .paper-figure img { display: block; width: 100%; height: auto; border-radius: 10px; }
+    .paper-figure figcaption { padding: 13px 7px 3px; color: #5e493a; font-size: .8rem; line-height: 1.65; }
+    .paper-figure figcaption strong { color: #2d241d; }
+    .paper-map {
+      display: grid; grid-template-columns: repeat(3, 1fr); margin: 26px 0;
+      border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    }
+    .paper-map > div { padding: 20px; border-right: 1px solid var(--line); background: var(--surface-glass); }
+    .paper-map > div:last-child { border-right: 0; }
+    .paper-map small { display: block; margin-bottom: 5px; color: var(--purple); font-weight: 900; }
+    .paper-map strong { display: block; margin-bottom: 7px; }
+    .paper-map p { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+    .evidence-list { margin: 22px 0; padding: 2px 0 2px 22px; border-left: 2px solid var(--line); }
+    .evidence-list p { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--body); }
+    .evidence-list p:last-child { border-bottom: 0; }
+
+    .abm-flow { margin: 26px 0; padding: 3px 0 3px 26px; border-left: 2px solid var(--line); counter-reset: abm; }
+    .abm-step { counter-increment: abm; position: relative; padding: 0 0 23px 23px; }
+    .abm-step:last-child { padding-bottom: 0; }
+    .abm-step::before {
+      content: counter(abm); position: absolute; left: -42px; top: 0; width: 31px; height: 31px; display: grid; place-items: center;
+      border-radius: 50%; color: #2d241d; background: linear-gradient(135deg, var(--blue), var(--purple)); font-size: .72rem; font-weight: 900;
+    }
+    .abm-step h4 { margin: 0 0 5px; }
+    .abm-step p { margin: 0; }
+
+    .closing { padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(135deg, rgba(106,58,19,.16), rgba(244,186,142,.055)), var(--surface-glass); }
+    .closing p:last-child { margin-bottom: 0; }
+    .reference-list { counter-reset: refs; margin: 0; padding: 0; list-style: none; }
+    .reference-list li { counter-increment: refs; position: relative; padding: 0 0 12px 38px; color: var(--body); font-size: .86rem; }
+    .reference-list li::before { content: counter(refs, decimal-leading-zero); position: absolute; left: 0; color: var(--purple); font-weight: 900; }
+
+    .footer { padding: 34px 0 52px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; }
+
+    @media (max-width: 1260px) {
+      .study-layout { grid-template-columns: 190px minmax(0, 1fr); gap: 34px; }
+    }
+    @media (max-width: 980px) {
+      .wide { width: min(100% - 30px, 900px); }
+      .study-layout { display: block; }
+      .left-rail { display: none; }
+      .hero-stage { grid-template-columns: minmax(0, 1fr) minmax(310px, .72fr); gap: 22px; }
+      .hero h1 { font-size: clamp(4.1rem, 8.5vw, 5.3rem); }
+      .logic-strip { grid-template-columns: 1fr; }
+      .logic-step { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+      .logic-step:last-child { border-bottom: 0; }
+      .concept-chain, .relation-band { grid-template-columns: 1fr; }
+      .concept-item { border-right: 0; border-bottom: 1px solid var(--line); }
+      .concept-item:last-child { border-bottom: 0; }
+      .concept-item::after { content: "↓"; right: 18px; top: auto; bottom: -17px; transform: none; }
+      .relation-arrow { min-height: 42px; border-inline: 0; border-block: 1px solid var(--line); }
+      .paper-map { grid-template-columns: 1fr; }
+      .paper-map > div { border-right: 0; border-bottom: 1px solid var(--line); }
+      .paper-map > div:last-child { border-bottom: 0; }
+    }
+    @media (max-width: 640px) {
+      .wide { width: min(100% - 22px, 900px); }
+      .brand { display: none; }
+      .topnav { margin-left: 0; }
+      .hero { min-height: calc(100svh - 60px); padding: 52px 0 62px; }
+      .hero::before { right: -58%; width: 130vw; }
+      .hero::after { left: -18%; width: 125vw; height: 80vw; }
+      .hero-stage { grid-template-columns: 1fr; gap: 24px; }
+      .hero h1 { font-size: clamp(3.1rem, 13.2vw, 4rem); }
+      .evolution-visual { justify-self: center; width: min(82vw, 330px); }
+      .evolution-equation { bottom: 3%; font-size: .72rem; }
+      .chapter { padding: 44px 0; }
+      h2 { font-size: 2.15rem; }
+      .formula { padding: 18px 14px; }
+      .variable-note { display: grid; grid-template-columns: 1fr; gap: 5px; }
+      mjx-container[display="true"] { font-size: 100% !important; }
+      .phase-head { display: block; }
+      .phase-controls { margin-top: 10px; }
+      .paper-story { padding-left: 0; padding-top: 72px; }
+      .paper-year { top: 27px; }
+      .footer-inner { display: block; }
+      .network-status { display: block; }
+      .network-legend { margin-top: 8px; }
+    }
+    @media print {
+      :root, html[data-theme="dark"], html[data-theme="light"] {
+        color-scheme: light; --bg:#fff; --bg-soft:#fff; --surface:#fff; --surface-2:#fff; --surface-glass:#fff;
+        --text:#111827; --body:#364152; --muted:#64748b; --line:#d8dee8; --shadow:none; --formula:#f4f7fb;
+      }
+      body { background: #fff; }
+      .topbar, .progress, .rail, .theme-toggle { display: none !important; }
+      .wide { width: 100%; }
+      .study-layout { display: block; }
+      .manuscript { max-width: 820px; margin: auto; }
+      .hero { min-height: auto; padding: 42px 0 56px; }
+      .formula, .table-wrap, .phase-panel, .paper-story { break-inside: avoid; }
+      details > .details-body { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到正文</a>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="wide topbar-inner">
+      <a class="brand" href="#top">EGT × ABM</a>
+      <nav class="topnav" aria-label="顶部章节导航">
+        <a href="#prologue">导论</a><a href="#ess">ESS</a><a href="#replicator">复制动态</a>
+        <a href="#cooperation">合作悖论</a><a href="#abm">ABM</a><a href="#frontier">EGT × ABM</a><a href="#references">文献</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深浅主题">◐</button>
+    </div>
+  </header>
+
+  <header id="top" class="hero wide">
+    <div class="hero-stage">
+      <div class="hero-title">
+        <h1>
+          <span class="title-line">合作与竞争的</span>
+          <span class="title-line gradient">演化博弈论</span>
+        </h1>
+      </div>
+      <div class="evolution-visual" tabindex="0" aria-label="合作与背叛策略在局部网络中演化的动态示意图">
+        <canvas id="evolutionCanvas" class="evolution-canvas" width="640" height="640" aria-hidden="true"></canvas>
+        <div class="evolution-equation">$\dot{x}_i=x_i(f_i-\bar f)$</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="study-layout wide">
+    <aside class="rail left-rail" aria-label="章节时间轴">
+      <div class="rail-block">
+        <p class="rail-title">时间轴 / 章节</p>
+        <nav class="chapter-nav">
+          <a href="#prologue"><span>00</span>三个基本概念</a>
+          <a href="#ess"><span>01</span>ESS · 结果判据</a>
+          <a href="#replicator"><span>02</span>复制动态 · 过程</a>
+          <a href="#cooperation"><span>03</span>合作悖论与五机制</a>
+          <a href="#abm"><span>04</span>ABM 方法</a>
+          <a href="#frontier"><span>05</span>EGT × ABM</a>
+          <a href="#epilogue"><span>06</span>结论与启发</a>
+          <a href="#references"><span>07</span>参考文献</a>
+        </nav>
+      </div>
+    </aside>
+
+    <main id="content" class="manuscript">
+      <section id="prologue" class="chapter" aria-labelledby="prologue-title">
+        <div class="chapter-mark">00 · 基本概念</div>
+        <h2 id="prologue-title">什么是演化博弈论</h2>
+        <p class="chapter-lede dropcap">演化博弈论研究一个明确的问题：当行为的收益取决于别人采用什么行为，而且收益又会影响繁殖、模仿或传播时，各种行为在群体中的比例会怎样变化。</p>
+
+        <h3>演化：可遗传差异造成频率变化</h3>
+        <p>这里的“演化”至少包含三个要素。第一，群体中存在行为或策略差异；第二，这些差异能够通过遗传、学习或模仿延续；第三，不同策略的成功率不同。只要这三点成立，策略频率就可能跨代或随时间变化。演化没有预设目标，也不保证系统走向更高效率；它只记录哪些策略在给定环境中传播得更快。</p>
+
+        <h3>博弈：收益由共同选择决定</h3>
+        <p>“博弈”表示收益具有策略依赖性。个体的收益不能只由自己的行动决定，还要取决于对手的行动、互动次数和群体结构。一个博弈模型至少要说明策略集合、匹配方式和收益函数。例如在二人矩阵博弈中，收益矩阵 $A$ 把每一种策略组合映射为收益。</p>
+
+        <h3>演化博弈：把收益差转成策略频率变化</h3>
+        <p>演化博弈把前两部分接在一起：博弈先产生收益差，选择或学习过程再把收益差转成策略比例的变化。参与者可以完全不会计算纳什均衡；只要高收益行为平均而言留下更多后代、被更多人模仿或占据更多位置，选择就会发生。</p>
+
+        <div class="concept-chain" aria-label="演化博弈论的因果链">
+          <div class="concept-item"><small>01 · 差异</small><strong>策略分布</strong><p>群体中同时存在多种可延续的行为。</p></div>
+          <div class="concept-item"><small>02 · 互动</small><strong>博弈收益</strong><p>策略与对手、历史和结构共同决定收益。</p></div>
+          <div class="concept-item"><small>03 · 选择</small><strong>频率更新</strong><p>收益差通过繁殖、模仿或学习改变群体组成。</p></div>
+        </div>
+
+        <p>由此产生两个层次不同的问题。第一个问题是<strong>结果判据</strong>：一个已经形成的策略状态能否抵抗稀有突变？ESS 回答这个问题。第二个问题是<strong>动力学过程</strong>：群体从给定初态出发，策略比例如何随时间改变？复制动态回答这个问题。后文所有合作机制都要分别说明它改变了哪一项收益，以及这种改变如何进入更新过程。</p>
+
+        <div class="relation-band" aria-label="ESS 与复制动态的关系">
+          <div class="relation-cell"><strong>ESS：结果判据</strong><p>在居民群体中放入少量突变体，比较双方收益，判断居民状态能否抗入侵。</p></div>
+          <div class="relation-arrow">关联但不等同</div>
+          <div class="relation-cell"><strong>复制动态：演化过程</strong><p>给定初始频率和收益函数，计算频率的变化方向、固定点及其局部稳定性。</p></div>
+        </div>
+      </section>
+
+      <section id="ess" class="chapter" aria-labelledby="ess-title">
+        <div class="chapter-mark">01 · 1973 · Static evolutionary stability</div>
+        <h2 id="ess-title">ESS：演化稳定策略的入侵条件</h2>
+        <p class="chapter-lede">Maynard Smith 与 Price 在 <em>The Logic of Animal Conflict</em> 中面对一个生物学难题：动物争夺资源时，为何很少把冲突一味升级到你死我活？如果“克制”只服务于物种利益，那么一个更凶狠、只顾自己的突变体可能获得更高收益。ESS 将这个问题写成了一个可检验的不等式。</p>
+        <p>设 $u(p,q)$ 表示使用策略 $p$ 的个体遇到策略 $q$ 时的期望收益。群体原本几乎全部采用居民策略 $p$，现在有比例 $\varepsilon$ 的突变体采用 $q$。突变后的对手分布为 $(1-\varepsilon)p+\varepsilon q$。如果居民在这个混合环境中的收益始终高于突变体，突变就无法从稀有状态扩张。</p>
+
+        <div class="formula purple-border">
+          <div class="formula-label">ESS 的入侵定义与两层判据</div>
+          <p>策略 $p$ 是 ESS，当且仅当对每个 $q\neq p$，都存在足够小的突变比例 $\varepsilon&gt;0$，使</p>
+          $$u\!\left(p,(1-\varepsilon)p+\varepsilon q\right)
+          &gt;u\!\left(q,(1-\varepsilon)p+\varepsilon q\right).$$
+          <p>实际判断时只需依次检查：</p>
+          $$\boxed{u(p,p)&gt;u(q,p)}$$
+          <p>若第一层相等，再检查</p>
+          $$\boxed{u(p,q)&gt;u(q,q)}.$$
+          <div class="variable-note" aria-label="ESS 变量说明">
+            <span>$u(a,b)$：策略 $a$ 面对策略 $b$ 时的期望收益</span>
+            <span>$p$：居民策略</span>
+            <span>$q$：突变策略</span>
+            <span>$\varepsilon$：突变体在群体中的比例</span>
+          </div>
+        </div>
+
+        <details>
+          <summary>数学推导：为什么 ESS 有两层判据？</summary>
+          <div class="details-body">
+            <p>记居民与突变体在混合群体中的收益差为 $D(\varepsilon)$。由于矩阵博弈的期望收益对对手分布是线性的，</p>
+            $$\begin{aligned}
+            D(\varepsilon)
+            &amp;=u\!\left(p,(1-\varepsilon)p+\varepsilon q\right)
+              -u\!\left(q,(1-\varepsilon)p+\varepsilon q\right)\\
+            &amp;=(1-\varepsilon)\,[u(p,p)-u(q,p)]
+              +\varepsilon\,[u(p,q)-u(q,q)].
+            \end{aligned}$$
+            <p>令 $A=u(p,p)-u(q,p)$，$B=u(p,q)-u(q,q)$，则 $D(\varepsilon)=(1-\varepsilon)A+\varepsilon B$。当 $\varepsilon\to0^+$ 时，常数项 $A$ 先决定符号，所以 $A&gt;0$ 足以排除突变。如果 $A=0$，一阶小量 $\varepsilon B$ 决定符号，此时必须有 $B&gt;0$。若 $A&lt;0$，突变体在稀有时已经占优；若 $A=B=0$，居民无法严格排除突变体。因此得到正文中的两层判据。</p>
+            <div class="variable-note"><span>$D(\varepsilon)$：居民收益减去突变体收益</span><span>$A$：突变体主要遇到居民时的收益差</span><span>$B$：第一层打平后的二阶比较项</span></div>
+          </div>
+        </details>
+
+        <p>第一层条件很直观：突变体刚出现时几乎只遇到居民，如果它在这种环境下就吃亏，入侵到此为止。第二层条件更精细：如果突变体对居民与居民对居民收益相同，那么决定胜负的是极少数“遇到突变体”的场合；居民必须比突变体彼此相遇表现更好。也正因为有这第二层，ESS 比对称 Nash 更强：<strong>所有 ESS 都是对称 Nash，但对称 Nash 未必是 ESS。</strong></p>
+
+        <h3>鹰鸽博弈：稳定群体可以由多种行为组成</h3>
+        <p>下面用经典鹰鸽博弈说明上述定义。两个个体争夺价值为 $V$ 的资源。鹰会升级冲突；鸽会展示但在对手升级时退让。两只鹰相遇时，一方获胜、一方受伤，平均收益为 $(V-C)/2$；其中冲突成本 $C$ 大于资源价值 $V$。两只鸽相遇则平分资源。</p>
+
+        <div class="table-wrap">
+          <table class="payoff" aria-label="鹰鸽博弈收益矩阵">
+            <thead><tr><th>行玩家 \ 列玩家</th><th>鹰 H</th><th>鸽 D</th></tr></thead>
+            <tbody><tr><td><strong>鹰 H</strong></td><td>$(V-C)/2$</td><td>$V$</td></tr><tr><td><strong>鸽 D</strong></td><td>$0$</td><td>$V/2$</td></tr></tbody>
+          </table>
+        </div>
+
+        <p>先检查两个纯群体。全鸽群体中，一只稀有鹰总能拿走资源，收益 $V$ 高于鸽的 $V/2$，所以全鸽不稳定。全鹰群体中，因为 $C&gt;V$，居民平均收益 $(V-C)/2$ 为负；稀有鸽虽然拿不到资源，收益至少是 $0$，反而更好，所以全鹰也不稳定。稳定性只能来自混合。</p>
+
+        <div class="formula">
+          <div class="formula-label">鹰鸽博弈的必要结果</div>
+          <p>令群体中鹰的比例为 $x$。两种策略的平均收益分别是</p>
+          $$\begin{aligned}
+          \pi_H(x)&amp;=x\frac{V-C}{2}+(1-x)V,\\
+          \pi_D(x)&amp;=x\cdot0+(1-x)\frac V2.
+          \end{aligned}$$
+          <p>收益差化简为</p>
+          $$\pi_H(x)-\pi_D(x)=\frac{V-Cx}{2}.$$
+          <p>两种策略收益相等时，得到内部均衡</p>
+          $$\boxed{x^*=\frac VC},\qquad 0&lt;x^*&lt;1.$$
+          <div class="variable-note" aria-label="鹰鸽博弈变量说明">
+            <span>$x$：群体中鹰策略的比例</span>
+            <span>$V$：争夺资源的价值</span>
+            <span>$C$：冲突升级的预期成本，且 $C&gt;V$</span>
+            <span>$x^*$：鹰与鸽收益相等的内部均衡</span>
+          </div>
+        </div>
+
+        <p>冲突成本 $C$ 越大，稳定群体中的鹰越少；资源价值 $V$ 越大，鹰的稳定比例越高。收益相等只确定了混合 Nash，是否为 ESS 还要做入侵检验。</p>
+
+        <details>
+          <summary>数学推导：$p^*=V/C$ 为什么是 ESS？</summary>
+          <div class="details-body">
+          <div class="formula purple-border">
+          <div class="formula-label">混合策略的入侵证明</div>
+          <p>居民混合策略为 $p^*=V/C$，突变体为任意 $q\neq p^*$。入侵后群体中的鹰比例为</p>
+          $$z=(1-\varepsilon)p^*+\varepsilon q.$$
+          <p>居民与突变体在环境 $z$ 中的收益差为</p>
+          $$\begin{aligned}
+          u(p^*,z)-u(q,z)
+          &amp;=(p^*-q)\,[\pi_H(z)-\pi_D(z)].
+          \end{aligned}$$
+          <p>又因为 $V=Cp^*$，所以</p>
+          $$\begin{aligned}
+          \pi_H(z)-\pi_D(z)
+          &amp;=\frac{V-Cz}{2}\\
+          &amp;=-\frac{C\varepsilon}{2}(q-p^*).
+          \end{aligned}$$
+          <p>最终得到</p>
+          $$\boxed{u(p^*,z)-u(q,z)=\frac{C\varepsilon}{2}(p^*-q)^2&gt;0}.$$
+          <p>因此 $p^*$ 对任意足够稀有的不同突变策略都严格占优，确实是 ESS。</p>
+          <div class="variable-note" aria-label="混合 ESS 证明变量说明">
+            <span>$p^*=V/C$：居民采用鹰策略的概率</span>
+            <span>$q$：突变体采用鹰策略的概率</span>
+            <span>$z$：突变发生后群体中的鹰策略比例</span>
+          </div>
+        </div>
+          </div>
+        </details>
+
+        <div class="plain-note"><strong>本节结论：</strong>演化稳定并不要求全体采用同一策略。负频率依赖选择可以让两种行为长期共存；一种策略是否有利，取决于群体中其他个体正在做什么。</div>
+        <p class="source-line">原始文献：Maynard Smith &amp; Price (1973), <a href="https://doi.org/10.1038/246015a0" target="_blank" rel="noopener">Nature 246, 15–18</a>。</p>
+      </section>
+
+      <section id="replicator" class="chapter" aria-labelledby="replicator-title">
+        <div class="chapter-mark">02 · 1978 · Dynamics enters the game</div>
+        <h2 id="replicator-title">复制动态：策略频率的连续时间演化</h2>
+        <p class="chapter-lede">ESS 告诉我们某个状态能否抵抗稀有入侵，却没有描述群体怎样接近它。Taylor 与 Jonker 把“比平均表现更好的类型会增加”这一直觉写成了微分方程。</p>
+
+        <div class="formula">
+          <div class="formula-label">复制动态</div>
+          $$\boxed{\dot x_i=x_i\bigl(f_i(\mathbf x)-\bar f(\mathbf x)\bigr)}.$$
+          <p>策略 $i$ 的适应度高于群体平均值时，$x_i$ 增加；低于平均值时，$x_i$ 减少。两策略情形可进一步写成 $\dot x=x(1-x)(\pi_1-\pi_2)$。</p>
+          <div class="variable-note" aria-label="复制动态变量说明">
+            <span>$x_i$：策略 $i$ 的群体频率</span>
+            <span>$f_i$：策略 $i$ 的适应度或传播率</span>
+            <span>$\bar f$：群体平均适应度</span>
+          </div>
+        </div>
+
+        <p>“复制”在这里泛指策略频率的增长。在生物演化中，它可以来自差异繁殖；在文化演化中，也可以来自模仿、学习或组织增长。方程比较的是相对收益：高于平均值的策略频率上升，低于平均值的策略频率下降。所有策略频率之和始终为 $1$，所以轨道被限制在策略单纯形上。</p>
+
+        <details>
+          <summary>数学推导：从个体数量增长得到复制方程</summary>
+          <div class="details-body">
+            <p>设策略 $i$ 的个体数为 $n_i$，总人口 $N=\sum_i n_i$，频率 $x_i=n_i/N$。若其瞬时人均增长率为 $f_i(\mathbf x)$，则 $\dot n_i=n_if_i$。总人口满足</p>
+            $$\dot N=\sum_i\dot n_i=\sum_i n_if_i=N\sum_i x_if_i=N\bar f.$$
+            <p>对 $x_i=n_i/N$ 使用商法则：</p>
+            $$\begin{aligned}
+            \dot x_i
+            &amp;=\frac{\dot n_iN-n_i\dot N}{N^2}\\
+            &amp;=\frac{n_if_iN-n_iN\bar f}{N^2}\\
+            &amp;=x_i(f_i-\bar f).
+            \end{aligned}$$
+            <p>在线性矩阵博弈中，$f_i=(A\mathbf x)_i$，$\bar f=\mathbf x^TA\mathbf x$，因此</p>
+            $$\dot x_i=x_i\left[(A\mathbf x)_i-\mathbf x^TA\mathbf x\right].$$
+            <div class="variable-note"><span>$n_i$：策略 $i$ 的个体数</span><span>$N$：总人口</span><span>$A$：收益矩阵</span><span>$\mathbf x$：策略频率向量</span></div>
+          </div>
+        </details>
+
+        <details>
+          <summary>严谨补充：一般矩阵博弈的 Jacobian 如何写？</summary>
+          <div class="details-body">
+            <p>令 $F_i(\mathbf x)=x_i[(A\mathbf x)_i-\mathbf x^TA\mathbf x]$。在环境空间中的偏导为</p>
+            $$\begin{aligned}
+            J_{ij}
+            &amp;=\delta_{ij}\bigl[(A\mathbf x)_i-\bar f\bigr]\\
+            &amp;\quad+x_i\left[A_{ij}-(A\mathbf x)_j-(A^T\mathbf x)_j\right].
+            \end{aligned}$$
+            <div class="variable-note" aria-label="Jacobian 变量说明">
+              <span>$J_{ij}=\partial F_i/\partial x_j$：动力系统对频率扰动的局部响应</span>
+              <span>$\delta_{ij}$：Kronecker delta，$i=j$ 时为 $1$，否则为 $0$</span>
+            </div>
+            <p>但 $\sum_i x_i=1$ 是约束，因此不能机械地用整个环境空间的全部特征值判断稳定性。正确做法是在单纯形的切空间 $\{\mathbf v:\sum_i v_i=0\}$ 上检查：切向特征值实部都为负时，固定点局部渐进稳定；有正实部则不稳定；有零实部时需要考察高阶项。</p>
+          </div>
+        </details>
+
+        <details id="snowdriftDetails">
+          <summary>动力学例题：Snowdrift Game 的相图与 Jacobian 稳定性</summary>
+          <div class="details-body">
+        <h3>Snowdrift Game 的相图</h3>
+        <p>设两辆车被雪堆挡住。只要有人清雪，两人都获得收益 $b$；清雪成本为 $c$。两人都合作时各承担一半成本；只有一人合作时，合作者承担全部成本，背叛者免费通过。假定 $b&gt;c&gt;0$。</p>
+
+        <div class="table-wrap">
+          <table class="payoff" aria-label="Snowdrift Game 收益矩阵">
+            <thead><tr><th>行玩家 \ 列玩家</th><th>合作 C</th><th>背叛 D</th></tr></thead>
+            <tbody><tr><td><strong>合作 C</strong></td><td>$b-c/2$</td><td>$b-c$</td></tr><tr><td><strong>背叛 D</strong></td><td>$b$</td><td>$0$</td></tr></tbody>
+          </table>
+        </div>
+
+        <p>令 $x$ 是合作者比例。合作者遇到合作与背叛者的期望收益为 $\pi_C=b-c+cx/2$；背叛者只有遇到合作者才获益，所以 $\pi_D=bx$。两策略复制动态可写成 $\dot x=x(1-x)(\pi_C-\pi_D)$。</p>
+
+        <div class="formula gold-border">
+          <div class="formula-label">一维动力系统与固定点</div>
+          $$\dot x=F(x)=x(1-x)\left[b-c+x\left(\frac c2-b\right)\right].$$
+          <p>三个固定点为</p>
+          $$\begin{aligned}
+          x_0&amp;=0,\qquad x_1=1,\\
+          x^*&amp;=\boxed{\frac{b-c}{b-c/2}
+          =\frac{2(b-c)}{2b-c}}.
+          \end{aligned}$$
+          <div class="variable-note" aria-label="Snowdrift 变量说明">
+            <span>$x$：合作者比例</span>
+            <span>$b$：清雪后每名玩家获得的收益</span>
+            <span>$c$：清雪成本，且 $b&gt;c&gt;0$</span>
+            <span>$F(x)=\dot x$：合作比例的瞬时变化率</span>
+          </div>
+        </div>
+
+        <div class="phase-panel">
+          <div class="phase-head">
+            <strong>交互相图 · $\dot x$ 对 $x$</strong>
+            <div class="phase-controls">
+              <div class="control"><label for="benefit">$b$</label><input id="benefit" type="range" min="1.2" max="5" step="0.1" value="3"><output id="benefitOut">3.0</output></div>
+              <div class="control"><label for="cost">$c$</label><input id="cost" type="range" min="0.2" max="2.8" step="0.1" value="1"><output id="costOut">1.0</output></div>
+            </div>
+          </div>
+          <canvas id="phaseCanvas" height="300" aria-label="Snowdrift 复制动态相图，横轴为合作者比例，纵轴为比例变化率"></canvas>
+          <div class="phase-caption">当曲线在横轴上方时 $x$ 增加，在下方时 $x$ 减少。左右两侧箭头都指向内部固定点 $x^*$。</div>
+        </div>
+
+        <h3>Jacobian 特征值与固定点稳定性</h3>
+        <p>一维系统的 Jacobian 就是标量 $F'(x)$。记括号中的收益差为 $g(x)=b-c+x(c/2-b)$。在边界点与内部点分别求导，可得</p>
+
+        <div class="formula purple-border">
+          <div class="formula-label">三个固定点的线性稳定性</div>
+          $$\lambda_0=F'(0)=b-c&gt;0,$$
+          $$\lambda_1=F'(1)=-g(1)=\frac c2&gt;0,$$
+          $$\lambda_*=F'(x^*)=x^*(1-x^*)\left(\frac c2-b\right)&lt;0.$$
+          <p>因此 $x=0$ 与 $x=1$ 都会排斥内部扰动，而 $x^*$ 局部渐进稳定。</p>
+          <div class="variable-note" aria-label="稳定性变量说明">
+            <span>$\lambda=F'(x)$：固定点处的一维 Jacobian 特征值</span>
+            <span>$\lambda&lt;0$：局部渐进稳定</span>
+            <span>$\lambda&gt;0$：局部不稳定</span>
+          </div>
+        </div>
+          </div>
+        </details>
+
+        <p>ESS 与复制动态通过局部稳定性联系起来，但两者不能互相替代。ESS 检验稀有突变能否入侵；复制动态检验给定更新方程中的轨道是否收敛。在常见对称矩阵博弈中，ESS 通常对应复制动态下的局部稳定状态，但改变更新规则、引入有限人口或加入突变后，需要重新证明。</p>
+        <div class="plain-note"><strong>进入合作问题：</strong>有了复制动态，就可以把“背叛更划算”直接写成 $\pi_C-\pi_D&lt;0$，并判断合作比例的变化方向。下一节先证明无额外机制时合作为何消失，再讨论五种机制怎样改变这个结论。</div>
+        <p class="source-line">原始文献：Taylor &amp; Jonker (1978), <a href="https://doi.org/10.1016/0025-5564(78)90077-9" target="_blank" rel="noopener"><em>Mathematical Biosciences</em> 40, 145–156</a>。</p>
+      </section>
+
+      <section id="cooperation" class="chapter" aria-labelledby="cooperation-title">
+        <div class="chapter-mark">03 · 1981–2006 · 合作问题</div>
+        <h2 id="cooperation-title">合作悖论与五种机制</h2>
+        <p class="chapter-lede">演化选择奖励相对成功。在一次性囚徒困境中，背叛者在面对合作与背叛时都比合作者多获得成本 $c$。如果群体完全混合，也没有亲缘、记忆、声誉、空间或组间竞争，合作比例会持续下降。</p>
+
+        <h3>先证明合作为什么会消失</h3>
+        <p>用 donation game 表示一次合作行为：合作者支付成本 $c$，使对方获得收益 $b$，其中 $b&gt;c&gt;0$。令 $x$ 为合作者比例。在完全随机匹配下，收益矩阵与期望收益为</p>
+        <div class="table-wrap">
+          <table class="payoff" aria-label="Donation game 收益矩阵"><thead><tr><th>行玩家 \ 列玩家</th><th>合作 C</th><th>背叛 D</th></tr></thead><tbody><tr><td><strong>合作 C</strong></td><td>$b-c$</td><td>$-c$</td></tr><tr><td><strong>背叛 D</strong></td><td>$b$</td><td>$0$</td></tr></tbody></table>
+        </div>
+        <div class="formula correction">
+          <div class="formula-label">完全混合的一次性博弈</div>
+          $$\pi_C=x(b-c)+(1-x)(-c)=bx-c,\qquad \pi_D=xb.$$
+          $$\boxed{\dot x=x(1-x)(\pi_C-\pi_D)=-c\,x(1-x)&lt;0},\qquad 0&lt;x&lt;1.$$
+          <p>背叛者的优势恒为 $\pi_D-\pi_C=c$，所以内部没有合作固定点，唯一渐进稳定的边界状态是 $x=0$。</p>
+          <div class="variable-note"><span>$x$：合作者比例</span><span>$b$：受助者获得的收益</span><span>$c$：施助者承担的成本</span><span>$\pi_C,\pi_D$：两种策略的期望收益</span></div>
+        </div>
+
+        <p>Nowak 在 2006 年的综述中把关键问题写得很清楚：什么条件能够使合作带来的收益更经常回到合作类型，从而补偿成本 $c$？五种机制分别通过亲缘相关、重复相遇、声誉信息、局部结构和组间竞争改变收益与策略之间的相关性。以下阈值都来自各自的标准模型，使用时必须同时说明假设。</p>
+
+        <div class="mechanism">
+          <div class="mechanism-head"><h3>亲缘选择</h3><span class="rule-pill">$rb&gt;c$</span></div>
+          <p>帮助行为使施助者直接损失 $c$，但让受助者增加收益 $b$。如果双方在决定该行为的遗传或可传递特征上具有相关度 $r$，受助者收益中有比例 $r$ 会反馈到同一类型的传播。包容适合度的净变化为 $-c+rb$，因此 Hamilton 规则为</p>
+          $$\boxed{rb&gt;c\quad\Longleftrightarrow\quad r&gt;\frac cb}.$$
+          <details><summary>数学说明：相关度怎样进入选择梯度？</summary><div class="details-body"><p>将一个稀有合作等位基因对携带者自身繁殖成功的边际影响记为 $-c$，对互动对象繁殖成功的边际影响记为 $b$。互动对象相对于群体平均的基因相关度为 $r$。在弱选择和加性效应下，该等位基因的一阶选择梯度与 $-c+rb$ 同号。这里的 $r$ 是相对于群体基线的回归相关度，并不等同于日常语言中的亲密程度。</p></div></details>
+          <div class="meaning"><strong>怎样理解：</strong>合作成本越低、给受助者带来的收益越高，维持合作所需的相关度越低。这里的相关度也可以来自稳定的文化传递或类型同配，不能简单理解为血缘距离。</div>
+        </div>
+
+        <div class="mechanism">
+          <div class="mechanism-head"><h3>直接互惠</h3><span class="rule-pill">$w&gt;c/b$</span></div>
+          <p>当同一对手可能再次相遇时，当前行为会影响后续回应。Axelrod 的 Tit-for-Tat（TFT）第一轮合作，以后复制对手上一轮行动。对 donation game，TFT 与 TFT 每轮获得 $b-c$；无条件背叛者 AllD 面对 TFT 只在第一轮得到 $b$。若每轮后继续相遇的概率为 $w$，合作居民抵抗 AllD 的条件化为</p>
+          $$\boxed{w&gt;\frac cb}.$$
+          <details><summary>完整推导：从重复收益矩阵到 TFT 的种群动力学</summary><div class="details-body">
+            <div class="derivation-sequence">
+              <div class="math-step"><h4>构造无限重复博弈的收益矩阵</h4><p>设单轮囚徒困境收益满足 $T&gt;R&gt;P&gt;S$，未来收益折扣为 $\delta\in(0,1)$。TFT 第一轮合作，以后复制对手上一轮行动；AllD 每轮背叛。因此四种配对的折扣总收益为</p>
+                <div class="table-wrap"><table class="payoff" aria-label="TFT 与 AllD 的重复博弈收益矩阵"><thead><tr><th>行策略 \ 列策略</th><th>TFT</th><th>AllD</th></tr></thead><tbody><tr><td><strong>TFT</strong></td><td>$V_{TT}=\dfrac{R}{1-\delta}$</td><td>$V_{TD}=S+\dfrac{\delta P}{1-\delta}$</td></tr><tr><td><strong>AllD</strong></td><td>$V_{DT}=T+\dfrac{\delta P}{1-\delta}$</td><td>$V_{DD}=\dfrac{P}{1-\delta}$</td></tr></tbody></table></div>
+                <p>TFT–AllD 的第一轮中，TFT 得到 $S$、AllD 得到 $T$；从第二轮起双方都背叛，每轮得到 $P$。</p></div>
+
+              <div class="math-step"><h4>计算群体中的期望收益</h4><p>令 TFT 的群体比例为 $x$，AllD 的比例为 $1-x$。随机匹配下</p>
+                $$\begin{aligned}
+                \pi_{TFT}(x)&amp;=xV_{TT}+(1-x)V_{TD},\\
+                \pi_{AllD}(x)&amp;=xV_{DT}+(1-x)V_{DD}.
+                \end{aligned}$$
+                <p>代入四个折扣收益：</p>
+                $$\begin{aligned}
+                \pi_{TFT}(x)&amp;=x\frac{R}{1-\delta}+(1-x)\left(S+\frac{\delta P}{1-\delta}\right),\\
+                \pi_{AllD}(x)&amp;=x\left(T+\frac{\delta P}{1-\delta}\right)+(1-x)\frac{P}{1-\delta}.
+                \end{aligned}$$
+              </div>
+
+              <div class="math-step"><h4>化简收益差</h4><p>定义 TFT 在 TFT 环境中的相对优势</p>
+                $$A\equiv V_{TT}-V_{DT}=\frac{R-T+\delta(T-P)}{1-\delta}.$$
+                <p>而 TFT 在 AllD 环境中的相对收益为</p>
+                $$V_{TD}-V_{DD}=S-P&lt;0.$$
+                <p>所以群体收益差化为</p>
+                $$\boxed{\pi_{TFT}-\pi_{AllD}=xA+(1-x)(S-P)}.$$
+              </div>
+
+              <div class="math-step"><h4>代入复制动态并判断边界</h4>
+                $$\dot x=x(1-x)\left[xA+(1-x)(S-P)\right].$$
+                <p>当 $x\to1$ 时，AllD 能否入侵由 $A$ 的符号决定。要求 $A&gt;0$：</p>
+                $$R-T+\delta(T-P)&gt;0
+                \iff\boxed{\delta&gt;\frac{T-R}{T-P}}.$$
+                <p>在 donation game 中，$T=b$、$R=b-c$、$P=0$，于是得到 $\delta&gt;c/b$。</p>
+              </div>
+
+              <div class="math-step"><h4>求内部临界比例</h4><p>因为 $S-P&lt;0$，稀有 TFT 无法从近乎全 AllD 的群体中自动扩张。若 $A&gt;0$，系统存在一个不稳定内部阈值</p>
+                $$\boxed{x^*=\frac{P-S}{A+P-S}}.$$
+                <p>初始 $x&gt;x^*$ 时，TFT 走向高频；$x&lt;x^*$ 时，AllD 继续扩张。这说明“合作居民能抵抗背叛入侵”和“少量合作者能入侵全背叛群体”是两个不同命题。</p></div>
+            </div>
+            <div class="variable-note"><span>$T,R,P,S$：诱惑、合作奖励、共同背叛、受骗收益</span><span>$\delta$：未来折扣或继续相遇概率</span><span>$x$：TFT 的群体比例</span><span>$x^*$：合作得以扩张所需的临界初始比例</span></div>
+          </div></details>
+          <div class="meaning"><strong>怎样理解：</strong>$\delta$ 越大，关系越可能持续，当前背叛造成的未来损失越重要；$T-R$ 越大，短期背叛诱惑越强，维持合作所需的 $\delta$ 越高。内部阈值 $x^*$ 还说明，长期关系本身可能不够，群体中需要先有足够多的条件合作者。</div>
+        </div>
+
+        <div class="mechanism">
+          <div class="mechanism-head"><h3>间接互惠</h3><span class="rule-pill">$q&gt;c/b$</span></div>
+          <p>互动对象不必是过去帮助过自己的人。只要帮助行为能形成可观察的声誉，第三方也可能在未来提供回报。标准近似中，声誉被正确知晓的概率为 $q$；合作带来的预期声誉收益为 $qb$，因此条件为</p>
+          $$\boxed{qb&gt;c\quad\Longleftrightarrow\quad q&gt;\frac cb}.$$
+          <details><summary>数学说明：为什么声誉准确度形成阈值？</summary><div class="details-body"><p>考虑一阶稀有突变比较。合作者每次帮助付出 $c$。其良好声誉只有以概率 $q$ 被未来施助者识别，识别后得到收益 $b$，所以与声誉相关的期望回报为 $qb$。净选择差为 $qb-c$。在更一般模型中，评价规范、观察误差、二阶声誉和错误修复都会进入 $q$ 的有效值，因此 $q&gt;c/b$ 是标准模型的基准，不是所有声誉系统的通式。</p></div></details>
+          <div class="meaning"><strong>怎样理解：</strong>帮助的成本越高，声誉系统就必须越准确。记录缺失、身份更换或错误评价都会降低有效 $q$，使原本看似透明的平台重新接近一次性匿名博弈。</div>
+        </div>
+
+        <div class="mechanism">
+          <div class="mechanism-head"><h3>网络互惠</h3><span class="rule-pill">$b/c&gt;k$</span></div>
+          <p>完全混合模型让每个合作者都以同样概率遇到所有人。规则图把互动限制在 $k$ 个邻居内，合作者可能形成相邻团簇。团簇内部的合作收益反复留在合作者之间；选择主要发生在合作与背叛的边界。Ohtsuki 等人在大规则图、弱选择、donation game 和 death–birth 更新下得到</p>
+          $$\boxed{\frac bc&gt;k}.$$
+
+          <div class="phase-panel" aria-label="网络互惠机制演示">
+            <div class="phase-head"><strong>团簇边界演示</strong><div class="phase-controls"><div class="control"><label for="networkRatio">$b/c$</label><input id="networkRatio" type="range" min="1" max="10" step="0.2" value="5.2"><output id="networkRatioOut">5.2</output></div><div class="control"><label for="networkDegree">$k$</label><input id="networkDegree" type="range" min="2" max="8" step="2" value="4"><output id="networkDegreeOut">4</output></div></div></div>
+            <canvas id="networkCanvas" height="300" aria-label="合作与背叛在局部规则网络上的团簇变化示意"></canvas>
+            <div class="network-status"><strong id="networkVerdict">当前参数满足 $b/c&gt;k$</strong><div class="network-legend"><span><i class="legend-dot c"></i>合作 C</span><span><i class="legend-dot d"></i>背叛 D</span></div></div>
+            <div class="phase-caption">这是对“边界扩张或收缩”的概念演示。严格阈值来自弱选择下的解析推导，动画本身不承担数值验证。</div>
+          </div>
+
+          <details><summary>数学推导：从 $\sigma$ 规则得到 $b/c&gt;k$</summary><div class="details-body"><p>对称二策略博弈写成收益矩阵 $\begin{pmatrix}a&amp;b_0\\c_0&amp;d\end{pmatrix}$。在大 $k$-规则图、弱选择和 death–birth 更新下，合作策略受选择偏好可写为结构系数规则</p>$$\sigma a+b_0&gt;c_0+\sigma d,\qquad \sigma=\frac{k+1}{k-1}.$$<p>对 donation game，有 $a=B-C$、$b_0=-C$、$c_0=B$、$d=0$。代入后</p>$$\sigma(B-C)-C&gt;B\iff B(\sigma-1)&gt;C(\sigma+1).$$<p>又因为</p>$$\frac{\sigma+1}{\sigma-1}=\frac{\frac{k+1}{k-1}+1}{\frac{k+1}{k-1}-1}=k,$$<p>所以得到 $B/C&gt;k$。这里用 $B,C$ 表示收益与成本，避免与一般矩阵元素 $b_0,c_0$ 混淆。若采用 birth–death 更新、强选择或异质图，$\sigma$ 及阈值都会改变。</p></div></details>
+          <div class="meaning"><strong>怎样理解：</strong>$k$ 越大，每个主体接触的人越多，局部团簇越接近完全混合，合作收益越容易流向团簇外部，因此需要更高的 $b/c$ 才能维持合作。网络更密并不必然更有利于合作。</div>
+        </div>
+
+        <div class="mechanism">
+          <div class="mechanism-head"><h3>群体选择</h3><span class="rule-pill">$b/c&gt;1+n/m$</span></div>
+          <p>组内比较有利于背叛，因为背叛者不承担成本；组间比较可能有利于合作，因为合作较多的组平均收益更高、增长更快或更容易分裂。两层选择方向相反，合作能否增加取决于组间差异能否维持。</p>
+          $$\boxed{\frac bc&gt;1+\frac nm}.$$
+          <details><summary>数学说明：群体选择阈值的模型范围</summary><div class="details-body"><p>Nowak 总结的是一个特定的多层选择模型：人口分成 $m$ 个组，每组最多约 $n$ 人；个体在组内繁殖，达到上限的组以较小概率分裂，并随机移除另一组以维持组数。在弱选择和组分裂相对稀少的极限下，计算给出 $b/c&gt;1+n/m$。这个条件可等价写成</p>$$b-c\left(1+\frac nm\right)&gt;0.$$<p>增大组数 $m$ 有利于维持组间变异；增大组规模 $n$ 会加强组内竞争。迁移率、分裂规则和组间竞争方式改变后，阈值需要重新推导。</p><div class="variable-note"><span>$n$：典型组规模</span><span>$m$：组数</span><span>$b,c$：合作产生的收益与成本</span></div></div></details>
+          <div class="meaning"><strong>怎样理解：</strong>组数 $m$ 越多，群体之间越容易保留可供选择的差异；单组规模 $n$ 越大，背叛者在组内扩张的机会越多。现实组织若希望依靠组间比较促进合作，需要让组间差异能够持续存在。</div>
+        </div>
+
+        <div class="plain-note"><strong>五种机制的共同点：</strong>它们都改变了合作成本与合作收益在选择过程中的相关性。亲缘选择依靠类型相关，直接互惠依靠同一关系的延续，间接互惠依靠信息传播，网络互惠依靠局部聚集，群体选择依靠选择层级。</div>
+        <p class="source-line">核心来源：Axelrod (1984), <a href="https://books.google.com/books?id=NJZBCGbNs98C" target="_blank" rel="noopener"><em>The Evolution of Cooperation</em></a>；Nowak (2006), <a href="https://doi.org/10.1126/science.1133755" target="_blank" rel="noopener"><em>Science</em> 314, 1560–1563</a>；Ohtsuki et al. (2006), <a href="https://doi.org/10.1038/nature04605" target="_blank" rel="noopener"><em>Nature</em> 441, 502–505</a>。</p>
+      </section>
+
+      <section id="abm" class="chapter" aria-labelledby="abm-title">
+        <div class="chapter-mark">04 · 1992 onward · 方法</div>
+        <h2 id="abm-title">ABM：显式模拟主体及其局部互动</h2>
+        <p class="chapter-lede">Agent-Based Modeling（基于主体的建模）把系统表示为一组可区分的 Agent。每个 Agent 具有状态，按照局部规则互动和更新；研究者从大量微观更新中统计合作率、空间相关、固定概率和吸收时间等宏观结果。</p>
+
+        <h3>一个 ABM 至少要说明四部分</h3>
+        <p><strong>主体状态</strong>包括策略、记忆、资源、学习参数等；<strong>交互结构</strong>规定谁与谁博弈，可以是完全混合、格点、图或超图；<strong>收益与更新规则</strong>规定局部结果如何引起策略变化；<strong>观测指标</strong>规定模型输出对应哪一种理论结论。ABM 的核心结构可以写成以下循环。</p>
+
+        <div class="abm-flow">
+          <div class="abm-step"><h4>初始化主体与结构</h4><p>给定 $N$ 个 Agent、策略集合 $\mathcal S$、初始状态和交互结构 $G$。同时记录网络生成方法、边界条件和随机种子。</p></div>
+          <div class="abm-step"><h4>计算局部博弈收益</h4><p>若 $g$ 表示一条边或一个群组，主体 $i$ 的累计收益可写为 $\Pi_i(t)=\sum_{g\ni i}u_i(s_i,\mathbf s_{g\setminus i};\theta_g)$。收益是否按度数归一化必须明确。</p></div>
+          <div class="abm-step"><h4>执行策略更新</h4><p>常用异步 Fermi 规则为</p>$$\Pr(s_i\leftarrow s_j)=\frac{1}{1+\exp[-\beta(\Pi_j-\Pi_i)]}.$$<p>再以概率 $\mu$ 加入突变或探索。同步更新与异步更新会形成不同的相关结构，因此属于模型机制。</p><div class="variable-note"><span>$\Pi_i,\Pi_j$：焦点主体和参照主体的收益</span><span>$\beta$：选择强度</span><span>$\mu$：突变或探索概率</span></div></div>
+          <div class="abm-step"><h4>重复并统计宏观量</h4><p>除 $x_C(t)=N^{-1}\sum_i\mathbb 1(s_i=C)$ 外，还应记录 $CC$ 边比例、团簇尺寸、固定概率、吸收时间和不同初值下的稳态。多随机种子重复用于估计不确定性。</p></div>
+        </div>
+
+        <details><summary>数学补充：有限人口为什么要看固定概率？</summary><div class="details-body"><p>若群体中有 $i$ 个合作者时，数量增加或减少一个的概率分别为 $T_i^+$ 与 $T_i^-$，从单个合作者出发最终固定的概率为</p>$$\rho_1=\left[1+\sum_{k=1}^{N-1}\prod_{j=1}^{k}\frac{T_j^-}{T_j^+}\right]^{-1}.$$<p>中性漂变的基线为 $1/N$。因此“选择有利于合作”常用 $\rho_1&gt;1/N$ 判断。它与某一时刻合作率较高、长期平均合作率较高是三种不同结论。</p><div class="variable-note"><span>$T_i^+,T_i^-$：合作者数量增减一个的转移概率</span><span>$\rho_1$：单个合作者的固定概率</span><span>$N$：有限人口规模</span></div></div></details>
+
+        <h3>经典文献：Nowak 与 May（1992）的空间博弈</h3>
+        <p>Nowak 与 May 把 Always Cooperate 和 Always Defect 放在二维格点上。每个主体只与局部邻居进行囚徒困境互动，累加本轮收益；随后每个位置采用自己或邻域中最高收益者的策略。主体没有声誉和记忆，更新规则也接近确定性。</p>
+        <p>模型产生持续变化的合作与背叛团簇。团簇内部的合作者能从多个合作邻居获得收益，孤立合作者则很快被利用。背叛策略主要沿团簇边界扩张；进入合作区后，它周围的合作邻居减少，累计收益优势也会下降。这个结果说明，全局频率 $x_C$ 无法单独表示空间相关性，至少还要追踪相邻策略组合或直接模拟空间位置。</p>
+        <p>论文的定量结果依赖同步更新、局部邻域和“复制最高收益者”等设定。后续研究改用异步更新、噪声和不同拓扑后，图样和阈值会变化。经典贡献在于证明了局部结构本身足以改变合作演化结果。</p>
+        <p class="source-line">方法背景：Bonabeau (2002), <a href="https://doi.org/10.1073/pnas.082080899" target="_blank" rel="noopener"><em>PNAS</em> 99, 7280–7287</a>。经典空间模型：Nowak &amp; May (1992), <a href="https://doi.org/10.1038/359826a0" target="_blank" rel="noopener"><em>Nature</em> 359, 826–829</a>。</p>
+      </section>
+
+      <section id="frontier" class="chapter" aria-labelledby="frontier-title">
+        <div class="chapter-mark">05 · 2021 · 单篇文献深读</div>
+        <h2 id="frontier-title">高阶公共品博弈：EGT 与 ABM 的完整连接</h2>
+        <p class="chapter-lede">Alvarez-Rodriguez 等人在 <em>Nature Human Behaviour</em> 发表的 <em>Evolutionary dynamics of higher-order interactions in social networks</em>，研究多人互动的结构如何改变合作阈值。论文把公共品博弈写在超图上，以复制动态给出解析基线，用有限主体模拟检验结构异质性，再把模型用于科学合作网络。</p>
+
+        <article class="paper-deep">
+          <div class="paper-kicker">Nature Human Behaviour · 2021 · Volume 5, 586–595</div>
+          <h3>论文要解决的问题：多人互动能否还原为两两连接？</h3>
+          <p>普通网络的一条边连接两个人。公共品生产往往发生在一个完整群组中：一篇论文由多位作者共同完成，一个项目组共享同一产出，一个社区共同维护一项公共资源。若把一个五人团队拆成十条两两连接，模型会丢失“收益由整个团队共同产生、再同时分配给所有成员”这一事实。论文因此使用超图：节点表示主体，超边表示一次不可分割的群体互动。</p>
+
+          <div class="paper-map" aria-label="论文中的 EGT、ABM 与经验数据关系">
+            <div><small>解析 EGT</small><strong>给出阈值</strong><p>从公共品收益差推导复制动态、临界协同因子和弛豫时间。</p></div>
+            <div><small>主体模拟</small><strong>保留结构</strong><p>显式记录有限节点、超边、超度、群组规模和局部策略更新。</p></div>
+            <div><small>经验网络</small><strong>解释参数</strong><p>用 APS 合著超图估计不同团队规模对应的收益—成本关系。</p></div>
+          </div>
+
+          <figure class="paper-figure">
+            <img src="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs41562-020-01024-1/MediaObjects/41562_2020_1024_Fig1_HTML.png" alt="论文图一：普通图实现与超图实现的公共品博弈比较" loading="lazy">
+            <figcaption><strong>原论文 Fig. 1。</strong>左侧把群组关系拆成两两连边；右侧的超边直接表示多人群组。超图实现中，焦点主体在一个群组内比较收益，但各成员的收益来自其参加的全部群组。图源：Alvarez-Rodriguez et al. (2021)。</figcaption>
+          </figure>
+
+          <h3>一、公共品收益如何进入演化动力学</h3>
+          <p>设某个群组有 $g$ 人，其中 $w_C$ 人合作。每个合作者投入成本 $c$，总投入 $cw_C$ 经协同因子 $R$ 放大，再平均分给 $g$ 位成员。该群组内背叛者与合作者的收益分别为</p>
+          $$\pi_D=\frac{Rcw_C}{g},\qquad \pi_C=\frac{Rcw_C}{g}-c.$$
+          <p>论文定义约化协同因子 $r=R/g$，于是收益写成 $\pi_D=rcw_C$ 与 $\pi_C=rcw_C-c$。$R$ 表示一组投入被放大多少倍；$r$ 进一步除以群组规模，表示每位成员从一单位群体投入中分得的有效回报。</p>
+          <div class="variable-note"><span>$g$：群组规模或超边阶数</span><span>$w_C$：该群组中的合作者数</span><span>$c$：每位合作者的投入</span><span>$R$：总协同因子</span><span>$r=R/g$：约化协同因子</span></div>
+
+          <details open><summary>完整推导：从群组收益到复制动态阈值 $r_c=1$</summary><div class="details-body">
+            <div class="derivation-sequence">
+              <div class="math-step"><h4>固定焦点主体的比较环境</h4><p>令总体合作比例为 $x$。在完全混合、无限人口近似下，焦点主体遇到的另外 $g-1$ 人中，恰有 $m$ 位合作者的概率为</p>$$\Pr(M=m)=\binom{g-1}{m}x^m(1-x)^{g-1-m}.$$<p>比较 C 与 D 时使用相同的 $m$ 个合作型同伴，这样收益差只来自焦点主体是否投入。</p></div>
+              <div class="math-step"><h4>写出焦点合作者与背叛者的条件收益</h4><p>焦点为 C 时群组中共有 $m+1$ 位合作者；焦点为 D 时共有 $m$ 位合作者。因此</p>$$u_C(m)=rc(m+1)-c,\qquad u_D(m)=rcm.$$</div>
+              <div class="math-step"><h4>对所有可能的群组组成求期望</h4>$$\begin{aligned}\pi_C(x)&amp;=\sum_{m=0}^{g-1}\Pr(M=m)[rc(m+1)-c]\\&amp;=rc[(g-1)x+1]-c,\\[2mm]\pi_D(x)&amp;=\sum_{m=0}^{g-1}\Pr(M=m)rcm\\&amp;=rc(g-1)x.\end{aligned}$$<p>这里使用二项分布期望 $\mathbb E[M]=(g-1)x$。</p></div>
+              <div class="math-step"><h4>化简相对收益</h4>$$\pi_C-\pi_D=c(r-1).$$<p>群体合作比例 $x$ 被消去，说明在这组线性公共品与完全混合假设下，选择方向不随当前合作率改变。</p></div>
+              <div class="math-step"><h4>代入复制动态并判断稳定性</h4>$$\dot x=x(1-x)(\pi_C-\pi_D)=c(r-1)x(1-x).$$<p>记 $F(x)=c(r-1)x(1-x)$，则 $F'(0)=c(r-1)$、$F'(1)=-c(r-1)$。所以 $r&lt;1$ 时 $x=0$ 渐进稳定，$r&gt;1$ 时 $x=1$ 渐进稳定；$r=1$ 时两种策略中性。临界点为</p>$$\boxed{r_c=1\quad\Longleftrightarrow\quad R_c=g}.$$</div>
+              <div class="math-step"><h4>写出完整时间路径</h4><p>当 $r\neq1$ 时，分离变量积分可得</p>$$x(t)=\frac{1}{1+\dfrac{1-x_0}{x_0}\exp[-c(r-1)t]}.$$<p>$r-1$ 不只决定最终方向，也决定接近吸收态的速度。</p></div>
+            </div>
+          </div></details>
+          <div class="meaning"><strong>怎样理解：</strong>当 $R&lt;g$ 时，一单位合作投入经放大后分到每个人手里的回报低于投入成本，背叛具有稳定优势；当 $R&gt;g$ 时，合作投入的个人回报超过成本，合作扩张。若固定总协同因子 $R$，扩大群组会降低 $r=R/g$，合作反而更难；只有当扩大团队同时提高了总协同收益，较大的群组才可能更有利。这个区分对现实中的“扩大团队”很重要。</div>
+
+          <h3>二、ABM 如何执行一次微观更新</h3>
+          <p>解析推导把所有同策略主体视为可交换个体。论文的超图实现保留了每个主体参加哪些群组，并采用异步更新。一次微观步可以按以下顺序复现。</p>
+          <div class="abm-flow">
+            <div class="abm-step"><h4>1. 选择焦点与群组</h4><p>从 $N$ 个节点中均匀抽取焦点节点 $i$，再从 $i$ 所属的超边中均匀抽取一条 $\ell_i$。这条超边决定本次比较的局部范围。</p></div>
+            <div class="abm-step"><h4>2. 计算群组成员收益</h4><p>$\ell_i$ 中每个成员 $j$ 都参加自己所属的全部公共品博弈，累计各群组收益，并除以参加的博弈数得到平均收益 $\pi_j$。归一化避免高超度节点仅凭参加次数多而机械地获得更高累计收益。</p></div>
+            <div class="abm-step"><h4>3. 确定模仿对象</h4><p>在所选超边 $\ell_i$ 中找出平均收益最高的节点 $j^*$：</p>$$j^*\in\arg\max_{j\in\ell_i}\pi_j.$$</div>
+            <div class="abm-step"><h4>4. 按离散复制规则更新</h4><p>若 $j^*$ 的收益更高，焦点主体以与收益差成正比的概率采用其策略：</p>$$\Pr(s_i\leftarrow s_{j^*})=\frac{[\pi_{j^*}-\pi_i]_+}{\Delta},\qquad[z]_+=\max(z,0).$$<p>$\Delta$ 是允许的最大收益差，用于保证概率不超过 1。</p></div>
+            <div class="abm-step"><h4>5. 聚合为宏观时间</h4><p>重复 $N$ 次微观更新记为一个全局时间步。合作率为 $x_C(t)=N^{-1}\sum_i\mathbb 1(s_i=C)$；多次独立运行用于估计均值与随机波动。</p></div>
+          </div>
+          <div class="meaning"><strong>EGT 与 ABM 的接口：</strong>公共品博弈提供收益函数，离散复制规则把局部收益差变成模仿概率，超图保存谁与谁共同生产公共品，宏观合作率再与复制方程的 $x(t)$ 对照。模拟没有替代演化博弈论，它把解析模型中被平均掉的结构重新放回选择过程。</div>
+
+          <h3>三、均匀超图：先检验解析基线</h3>
+          <p>作者先模拟最简单的均匀随机超图：每条超边规模相同，取 $g=2,3,4,5$；人口规模 $N=1000$，运行至 $10^4$ 个全局时间步。这样可以先检查 ABM 是否在结构逐渐稠密时回到 $r_c=1$ 的完全混合预测。</p>
+          <figure class="paper-figure">
+            <img src="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs41562-020-01024-1/MediaObjects/41562_2020_1024_Fig2_HTML.png" alt="论文图二：均匀随机超图中的合作率、临界协同因子与弛豫时间" loading="lazy">
+            <figcaption><strong>原论文 Fig. 2。</strong>a，稳态合作率随 $r$ 变化；b，超图越稠密，临界值越接近完全混合预测 $r_c=1$；c，临界点附近弛豫时间显著增加。三角为 ABM，实线为理论预测。图源：Alvarez-Rodriguez et al. (2021)。</figcaption>
+          </figure>
+
+          <details><summary>完整推导：弛豫时间为什么在临界点附近增大</summary><div class="details-body">
+            <p>论文的离散复制近似把收益差按最大可能差值 $\Delta$ 归一化。取 $c=1$ 时</p>
+            $$Q=\frac{\pi_D-\pi_C}{\Delta}=\frac{1-r}{\Delta}.$$
+            <p>从 $x_C(0)=1/2$ 出发，把到达有限人口吸收态的判据取为 $x_C=1/N$ 或 $1-1/N$，积分逻辑斯蒂方程得到</p>
+            $$\boxed{T=\frac{\ln(N-1)}{|Q|}=\frac{\Delta\ln(N-1)}{|1-r|}}.$$
+            <p>当 $r\to1$ 时，合作与背叛的收益差趋近于零，选择提供的确定性方向变弱，因此 $T$ 发散。有限模拟仍受最大运行时间限制，所以临界点附近最容易观察到尚未收敛的中间合作率。</p>
+          </div></details>
+          <div class="meaning"><strong>怎样理解：</strong>一个现实互动系统只运行有限时间 $\tau$。当 $T\gg\tau$ 时，即使长期理论预测全合作或全背叛，观测期内也可能停留在混合状态。政策试验、组织观察或计算模拟若只报告截止时刻的合作率，可能把缓慢过渡误判为稳定共存。</div>
+
+          <h3>四、超度异质性：关键在相关结构</h3>
+          <p>论文随后比较两类超度异质网络。Power random hypergraphs（PRH）处在均匀与强异质之间；scale-free random hypergraphs（SRH）具有幂律超度分布，少数节点参加大量群组。ABM 显示：PRH 的临界点基本不随异质程度变化，而 SRH 越异质，阈值越接近 $r=1$，低于 1 的合作区间反而缩小。</p>
+          <figure class="paper-figure">
+            <img src="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs41562-020-01024-1/MediaObjects/41562_2020_1024_Fig3_HTML.png" alt="论文图三：两类超度异质超图中的合作率比较" loading="lazy">
+            <figcaption><strong>原论文 Fig. 3。</strong>上排为 PRH，下排为 SRH；不同列对应 $g=2,3,4,5$。SRH 中增强异质性会把转变点推向 $r=1$。图源：Alvarez-Rodriguez et al. (2021)。</figcaption>
+          </figure>
+          <p>解析条件指出，若同一超边内其余节点的超度条件分布 $p(\mathbf k''\mid k)$ 不依赖焦点节点超度 $k$，平均场阈值仍成立。SRH 为保持固定超边数，会形成非平凡的超度相关和支配性枢纽，破坏这一条件。枢纽把原本半隔离的局部区域连接起来，合作团簇在 $r&lt;1$ 时得到的结构保护随之减少。</p>
+          <div class="meaning"><strong>怎样理解：</strong>“网络异质性促进合作”不能脱离收益归一化和相关结构来使用。本文按参加的博弈数归一化收益，枢纽没有累计收益的机械优势；强枢纽还会减少局部隔离，使背叛更快进入合作群组。现实研究应同时报告度分布、度相关和收益聚合方式。</div>
+
+          <h3>五、群组规模异质性：合作阈值如何改变</h3>
+          <p>现实主体常同时参加不同规模的群组。令 $k^g$ 为一个节点平均参加的 $g$ 人群组数，$k=\sum_g k^g$，则随机选取该节点的一次群组互动时遇到规模 $g$ 的概率为</p>
+          $$p_g=\frac{k^g}{k},\qquad \sum_g p_g=1.$$
+          <p>论文假设总协同因子随群组规模按幂律增长：</p>
+          $$R(g)=\alpha g^\beta,\qquad r(g)=\frac{R(g)}g=\alpha g^{\beta-1}.$$
+
+          <details open><summary>完整推导：不同群组规模下的临界参数 $\alpha_c(\beta)$</summary><div class="details-body">
+            <div class="derivation-sequence">
+              <div class="math-step"><h4>对各类群组的收益差加权</h4><p>对固定规模 $g$，取 $c=1$，前面的推导给出 $\pi_D^{(g)}-\pi_C^{(g)}=1-r(g)$。主体以概率 $p_g$ 进入该类群组，因此总体平均收益差为</p>$$\pi_D-\pi_C=\sum_g p_g[1-r(g)].$$</div>
+              <div class="math-step"><h4>代入规模依赖的协同因子</h4>$$\begin{aligned}\pi_D-\pi_C&amp;=\sum_g p_g\left(1-\alpha g^{\beta-1}\right)\\&amp;=1-\alpha\sum_g p_g g^{\beta-1}.\end{aligned}$$</div>
+              <div class="math-step"><h4>定义结构矩并求临界值</h4><p>令</p>$$K_\beta=\sum_g p_g g^{\beta-1}.$$<p>合作与背叛收益相等要求 $1-\alpha K_\beta=0$，因此</p>$$\boxed{\alpha_c(\beta)=\frac1{K_\beta}=\left(\sum_g p_g g^{\beta-1}\right)^{-1}}.$$</div>
+              <div class="math-step"><h4>判断选择方向</h4>$$\alpha&gt;\alpha_c\Rightarrow\pi_C&gt;\pi_D\Rightarrow x_C\to1,$$ $$\alpha&lt;\alpha_c\Rightarrow\pi_C&lt;\pi_D\Rightarrow x_C\to0.$$<p>$\beta=1$ 时 $K_1=1$，故 $\alpha_c=1$，群组规模分布不影响阈值；$\beta&gt;1$ 时大群组权重通过 $g^{\beta-1}$ 被放大；$\beta&lt;1$ 时大群组的单位成员回报下降。</p></div>
+            </div>
+          </div></details>
+          <figure class="paper-figure">
+            <img src="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs41562-020-01024-1/MediaObjects/41562_2020_1024_Fig4_HTML.png" alt="论文图四：群组规模异质超图中的理论阈值与主体模拟" loading="lazy">
+            <figcaption><strong>原论文 Fig. 4。</strong>不同颜色对应协同收益的尺度指数 $\beta$。解析阈值与 ABM 结果对照说明，群组规模分布通过 $K_\beta$ 改变合作条件。图源：Alvarez-Rodriguez et al. (2021)。</figcaption>
+          </figure>
+          <div class="meaning"><strong>怎样理解：</strong>$\beta$ 衡量扩大团队能否带来超比例收益。若 $\beta&gt;1$，成员增加带来的总产出增长快于团队规模，大群组会降低所需的基础协同水平 $\alpha_c$；若 $\beta&lt;1$，协调负担或收益稀释占主导，大群组会提高合作难度。决定结果的是团队规模分布 $p_g$ 与收益尺度 $\beta$ 的组合。</div>
+
+          <h3>六、APS 合作网络：从团队结构估计收益与成本</h3>
+          <p>作者使用 APS 13 种期刊在 1904—2015 年间的 577,886 篇论文构建合著超图：作者是节点，每篇论文是一条超边，作者数就是群组规模。对每个期刊，规模为 $g$ 的论文数记为 $L_g$，节点平均参加的该类群组数为 $k^g=gL_g/N$，进而得到 $p_g=k^g/k$。</p>
+          <details><summary>完整推导：由临界条件反演规模相关的协同因子</summary><div class="details-body">
+            <div class="derivation-sequence">
+              <div class="math-step"><h4>提出结构—收益对应假设</h4><p>论文假设观测到的群组规模比例包含长期选择留下的收益信息，并令</p>$$r(g)=z p_g.$$<p>$z$ 是待定比例常数。这是经验反演所需的识别假设，数据本身不能直接测量收益。</p></div>
+              <div class="math-step"><h4>使用临界条件确定比例常数</h4>$$\sum_g p_g[1-r(g)]=0\Rightarrow \sum_g p_g(1-zp_g)=0.$$<p>利用 $\sum_g p_g=1$，得到</p>$$\boxed{z=\frac1{\sum_g p_g^2}},\qquad r(g)=\frac{p_g}{\sum_h p_h^2}.$$</div>
+              <div class="math-step"><h4>把协同收益分解为收益与协调成本</h4><p>经验曲线通常先上升后下降，论文采用</p>$$f(g;\alpha,\beta,\gamma)=\alpha g^\beta e^{-\gamma(g-1)}.$$<p>$\alpha g^\beta$ 描述规模带来的收益，$e^{-\gamma(g-1)}$ 描述随团队扩大增加的组织成本。</p></div>
+              <div class="math-step"><h4>求最优团队规模</h4>$$\frac{d}{dg}\ln f(g)=\frac\beta g-\gamma=0\quad\Rightarrow\quad\boxed{g^*=\frac\beta\gamma}.$$<p>$\beta$ 增大使最优规模上升；$\gamma$ 增大使最优规模下降。</p></div>
+            </div>
+          </div></details>
+          <figure class="paper-figure">
+            <img src="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs41562-020-01024-1/MediaObjects/41562_2020_1024_Fig5_HTML.png" alt="论文图五：APS 期刊合作网络中规模相关的协同因子与成本收益参数" loading="lazy">
+            <figcaption><strong>原论文 Fig. 5。</strong>a、b 展示不同 APS 期刊反演得到的协同因子；c 用 $\beta$ 与 $\gamma$ 表示规模收益和协调成本。峰值对应模型估计的有效团队规模。图源：Alvarez-Rodriguez et al. (2021)。</figcaption>
+          </figure>
+          <div class="meaning"><strong>怎样理解：</strong>$g^*=\beta/\gamma$ 给出清晰的管理含义：知识互补、分工和资源共享提高 $\beta$，沟通、协调与署名管理等成本提高 $\gamma$。团队规模越过 $g^*$ 后，新增成员带来的协同收益可能低于协调损失。不过这是由网络结构反演的模型量，不能直接解释为扩大团队的因果效应。</div>
+
+          <h3>七、这篇论文怎样把 EGT 与 ABM 结合起来</h3>
+          <div class="table-wrap">
+            <table class="comparison-table" aria-label="论文中 EGT 与 ABM 的对应关系"><thead><tr><th>研究环节</th><th>EGT 提供的内容</th><th>ABM 提供的内容</th><th>两者如何校验</th></tr></thead><tbody>
+              <tr><td>收益</td><td>公共品博弈的 $\pi_C,\pi_D$ 与相对适应度</td><td>逐节点、逐超边计算并归一化实际收益</td><td>完全混合时平均收益差应回到 $c(r-1)$</td></tr>
+              <tr><td>更新</td><td>复制原则：高收益策略传播更快</td><td>焦点节点在局部超边内概率模仿最高收益者</td><td>$g=2$ 时退化到普通图上的离散复制更新</td></tr>
+              <tr><td>阈值</td><td>$r_c=1$ 与 $\alpha_c=1/K_\beta$</td><td>有限 $N$、稀疏超图上扫描参数得到转变点</td><td>ABM 三角点与解析曲线比较偏差及适用范围</td></tr>
+              <tr><td>结构</td><td>平均场给出“无相关”的零阶基线</td><td>保留超度、超度相关、群组规模和局部隔离</td><td>偏离基线的位置用于识别是哪类相关结构起作用</td></tr>
+              <tr><td>时间</td><td>推导 $T=\ln(N-1)/|Q|$</td><td>直接测量到达吸收态所需时间</td><td>检验临界减速及有限运行时间造成的暂态</td></tr>
+            </tbody></table>
+          </div>
+          <p>这套组合方法的重点是可追踪性：解析模型先说明在平均场条件下应看到什么；ABM 每次只增加有限性和高阶结构；理论与模拟的偏差再指向超度相关、局部隔离或群组规模分布等具体机制。这样得到的“结构效应”有明确参照。</p>
+
+          <h3>八、结论的适用范围</h3>
+          <div class="evidence-list">
+            <p><strong>更新规则边界：</strong>论文采用群组内模仿最高平均收益者的离散复制规则。改用 Fermi 更新、同步更新或累计收益，阈值和枢纽作用可能变化。</p>
+            <p><strong>行为边界：</strong>主体只有合作与背叛两种策略，合作者投入相同成本。现实公共品中的连续贡献、惩罚、退出与声誉没有进入主模型。</p>
+            <p><strong>经验边界：</strong>APS 部分从群组规模分布反演 $r(g)$，依赖系统接近临界或稳定结构以及 $r(g)\propto p_g$ 的假设。它提供可解释的拟合，尚不足以确认团队规模对产出的因果关系。</p>
+            <p><strong>总体结论：</strong>多人互动不能普遍拆成独立的二人博弈；合作阈值同时由收益随规模的变化、群组规模分布和超度相关结构决定。</p>
+          </div>
+          <p class="source-line">原始论文：Alvarez-Rodriguez, U. et al. (2021). <a href="https://doi.org/10.1038/s41562-020-01024-1" target="_blank" rel="noopener"><em>Evolutionary dynamics of higher-order interactions in social networks</em></a>. <em>Nature Human Behaviour</em> 5, 586–595。</p>
+        </article>
+      </section>
+
+      <section id="epilogue" class="chapter" aria-labelledby="epilogue-title">
+        <div class="chapter-mark">06 · Epilogue</div>
+        <h2 id="epilogue-title">结论：合作能否维持取决于竞争环境</h2>
+        <p class="chapter-lede">演化选择比较相对收益。合作能否维持，取决于收益如何产生、合作收益能否回到合作类型，以及收益差通过什么规则转化为策略变化。</p>
+
+        <div class="closing">
+          <p><strong>第一层，静态稳定：</strong>ESS 通过入侵检验告诉我们，均衡是否能抵抗稀有突变。</p>
+          <p><strong>第二层，动态路径：</strong>复制方程和 Jacobian 告诉我们，系统从附近扰动出发是否会回到固定点。</p>
+          <p><strong>第三层，结构机制：</strong>互惠、亲缘、声誉、网络和群体选择改变收益回流到合作类型的概率。</p>
+          <p><strong>第四层，复杂系统：</strong>ABM 揭示有限随机性、局部团簇、异质主体与非平衡路径如何改变平均场预测。</p>
+          <p><strong>第五层，高阶互动：</strong>超图模型说明群组规模、协同收益与超度相关会共同改变合作阈值和收敛时间。</p>
+        </div>
+
+        <h3>理论总结与研究启发</h3>
+        <p>合作率上升可能来自同配性、高阶收益非线性、枢纽累计收益、更新时序或有限人口涨落。分辨这些机制，需要用解析模型确定基线与极限，用 ABM 进行机制消融和尺度分析，再用实验或数据校准关键行为参数。</p>
+        <p>还要区分三种常被混用的结论：某个时间点的合作率较高、长期平均合作率较高，以及单个合作者的固定概率高于中性基线。三者对应不同的理论对象，不能互相替代。</p>
+        <div class="plain-note"><strong>总结：</strong>当未来、关系与结构进入选择过程，竞争会筛选出新的行为组合，合作也可能因此长期维持。</div>
+
+        <details>
+          <summary>组会讨论：五个值得追问的问题</summary>
+          <div class="details-body">
+            <ol>
+              <li>ESS、渐进稳定固定点与有限人口随机稳定性分别在什么条件下等价？</li>
+              <li>网络促进合作究竟来自同配性，还是累计收益对高连接度节点的机械放大？</li>
+              <li>超度分布、超度相关和收益归一化各自怎样改变合作阈值？</li>
+              <li>有限观察期内的混合合作率，怎样与尚未完成的临界过渡区分？</li>
+              <li>如何用多组更新规则与有限尺度分析排除 ABM 结果只来自特定算法的可能？</li>
+            </ol>
+          </div>
+        </details>
+      </section>
+
+      <section id="references" class="chapter" aria-labelledby="references-title">
+        <div class="chapter-mark">07 · Primary references</div>
+        <h2 id="references-title">按时间排序的核心文献</h2>
+        <p class="chapter-lede">优先链接 DOI 或出版方页面。核心阈值与高阶公共品博弈部分已按原始论文复核；检索截止 2026-08-08。</p>
+        <ol class="reference-list">
+          <li>Hamilton, W. D. (1964). The genetical evolution of social behaviour. <em>Journal of Theoretical Biology</em>. <a href="https://doi.org/10.1016/0022-5193(64)90038-4" target="_blank" rel="noopener">DOI</a></li>
+          <li>Maynard Smith, J. &amp; Price, G. R. (1973). The Logic of Animal Conflict. <em>Nature</em> 246, 15–18. <a href="https://doi.org/10.1038/246015a0" target="_blank" rel="noopener">DOI</a></li>
+          <li>Taylor, P. D. &amp; Jonker, L. B. (1978). Evolutionarily Stable Strategies and Game Dynamics. <em>Mathematical Biosciences</em> 40, 145–156. <a href="https://doi.org/10.1016/0025-5564(78)90077-9" target="_blank" rel="noopener">DOI</a></li>
+          <li>Axelrod, R. &amp; Hamilton, W. D. (1981). The Evolution of Cooperation. <em>Science</em> 211, 1390–1396. <a href="https://doi.org/10.1126/science.7466396" target="_blank" rel="noopener">DOI</a></li>
+          <li>Maynard Smith, J. (1982). <em>Evolution and the Theory of Games</em>. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511806292" target="_blank" rel="noopener">Publisher</a></li>
+          <li>Axelrod, R. (1984). <em>The Evolution of Cooperation</em>. Basic Books. <a href="https://books.google.com/books?id=NJZBCGbNs98C" target="_blank" rel="noopener">Book record</a></li>
+          <li>Nowak, M. A. &amp; May, R. M. (1992). Evolutionary games and spatial chaos. <em>Nature</em> 359, 826–829. <a href="https://doi.org/10.1038/359826a0" target="_blank" rel="noopener">DOI</a></li>
+          <li>Hofbauer, J. &amp; Sigmund, K. (1998). <em>Evolutionary Games and Population Dynamics</em>. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9781139173179" target="_blank" rel="noopener">DOI</a></li>
+          <li>Bonabeau, E. (2002). Agent-based modeling: Methods and techniques for simulating human systems. <em>PNAS</em> 99, 7280–7287. <a href="https://doi.org/10.1073/pnas.082080899" target="_blank" rel="noopener">DOI</a></li>
+          <li>Santos, F. C. &amp; Pacheco, J. M. (2005). Scale-Free Networks Provide a Unifying Framework for the Emergence of Cooperation. <em>Physical Review Letters</em> 95, 098104. <a href="https://doi.org/10.1103/PhysRevLett.95.098104" target="_blank" rel="noopener">DOI</a></li>
+          <li>Ohtsuki, H., Hauert, C., Lieberman, E. &amp; Nowak, M. A. (2006). A simple rule for the evolution of cooperation on graphs and social networks. <em>Nature</em> 441, 502–505. <a href="https://doi.org/10.1038/nature04605" target="_blank" rel="noopener">DOI</a></li>
+          <li>Nowak, M. A. (2006). Five Rules for the Evolution of Cooperation. <em>Science</em> 314, 1560–1563. <a href="https://doi.org/10.1126/science.1133755" target="_blank" rel="noopener">DOI</a></li>
+          <li>Alvarez-Rodriguez, U. et al. (2021). Evolutionary dynamics of higher-order interactions in social networks. <em>Nature Human Behaviour</em> 5, 586–595. <a href="https://doi.org/10.1038/s41562-020-01024-1" target="_blank" rel="noopener">DOI</a></li>
+        </ol>
+      </section>
+    </main>
+
+  </div>
+
+  <footer class="footer">
+    <div class="wide footer-inner"><span>合作与竞争的演化博弈论</span><span>EGT × ABM · 1973–2021</span></div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById('themeToggle');
+      let saved = null;
+      try { saved = localStorage.getItem('egt-theme'); } catch (_) {}
+      if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
+
+      const progress = document.getElementById('progress');
+      const navLinks = Array.from(document.querySelectorAll('.chapter-nav a'));
+      const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+      function updateScrollUI() {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = (max > 0 ? window.scrollY / max * 100 : 0) + '%';
+        let active = sections[0];
+        for (const section of sections) if (section.getBoundingClientRect().top <= 130) active = section;
+        navLinks.forEach(a => a.classList.toggle('active', active && a.getAttribute('href') === '#' + active.id));
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+
+      const canvas = document.getElementById('phaseCanvas');
+      const bInput = document.getElementById('benefit');
+      const cInput = document.getElementById('cost');
+      const bOut = document.getElementById('benefitOut');
+      const cOut = document.getElementById('costOut');
+      function css(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
+
+      function drawPhase() {
+        if (!canvas) return;
+        let b = Number(bInput.value), c = Number(cInput.value);
+        if (c >= b) { c = Math.max(.2, b - .1); cInput.value = c.toFixed(1); }
+        bOut.value = b.toFixed(1); cOut.value = c.toFixed(1);
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const rect = canvas.getBoundingClientRect();
+        const W = rect.width, H = 300;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+        const pad = { l: 56, r: 26, t: 28, b: 50 };
+        const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+        const F = x => x * (1 - x) * (b - c + x * (c / 2 - b));
+        let yMax = .02;
+        for (let i = 0; i <= 400; i++) yMax = Math.max(yMax, Math.abs(F(i / 400)) * 1.25);
+        const X = x => pad.l + x * pw;
+        const Y = y => pad.t + ph / 2 - y / yMax * ph / 2;
+        ctx.clearRect(0, 0, W, H);
+        ctx.strokeStyle = css('--line'); ctx.lineWidth = 1;
+        for (let k = 0; k <= 4; k++) { const x = X(k / 4); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke(); }
+        ctx.strokeStyle = css('--muted'); ctx.beginPath(); ctx.moveTo(pad.l, Y(0)); ctx.lineTo(W - pad.r, Y(0)); ctx.stroke();
+        ctx.beginPath();
+        for (let i = 0; i <= 400; i++) { const x = i / 400; if (i === 0) ctx.moveTo(X(x), Y(F(x))); else ctx.lineTo(X(x), Y(F(x))); }
+        const grad = ctx.createLinearGradient(pad.l, 0, W - pad.r, 0);
+        grad.addColorStop(0, css('--blue')); grad.addColorStop(.56, css('--purple')); grad.addColorStop(1, css('--cyan'));
+        ctx.strokeStyle = grad; ctx.lineWidth = 3; ctx.stroke();
+        const xs = (b - c) / (b - c / 2);
+        ctx.setLineDash([5,5]); ctx.strokeStyle = css('--purple'); ctx.beginPath(); ctx.moveTo(X(xs), pad.t); ctx.lineTo(X(xs), H - pad.b); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = css('--purple'); ctx.beginPath(); ctx.arc(X(xs), Y(0), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = css('--surface-2'); ctx.strokeStyle = css('--blue'); ctx.lineWidth = 2;
+        [0,1].forEach(x => { ctx.beginPath(); ctx.arc(X(x), Y(0), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+        ctx.font = '12px ui-sans-serif, system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = css('--muted');
+        for (let k = 0; k <= 4; k++) ctx.fillText((k/4).toFixed(2), X(k/4), H - 23);
+        ctx.fillStyle = css('--text'); ctx.fillText('合作者比例  x', pad.l + pw/2, H - 6);
+        ctx.textAlign = 'left'; ctx.fillStyle = css('--purple'); ctx.fillText('x* = ' + xs.toFixed(3), Math.min(X(xs)+8, W-98), pad.t+15);
+        ctx.save(); ctx.translate(17, pad.t + ph/2); ctx.rotate(-Math.PI/2); ctx.textAlign='center'; ctx.fillStyle=css('--text'); ctx.fillText('变化率  dx/dt',0,0); ctx.restore();
+        function arrow(x1,x2,y) { ctx.strokeStyle=css('--cyan'); ctx.fillStyle=css('--cyan'); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(x1),y); ctx.lineTo(X(x2),y); ctx.stroke(); const s=x2>x1?1:-1; ctx.beginPath(); ctx.moveTo(X(x2),y); ctx.lineTo(X(x2)-7*s,y-4); ctx.lineTo(X(x2)-7*s,y+4); ctx.closePath(); ctx.fill(); }
+        if (xs>.08) arrow(Math.max(.03,xs*.18), Math.max(.06,xs*.78), Y(0)+28);
+        if (xs<.92) arrow(Math.min(.97,xs+(1-xs)*.82), Math.min(.94,xs+(1-xs)*.23), Y(0)+28);
+      }
+
+      const networkCanvas = document.getElementById('networkCanvas');
+      const networkRatio = document.getElementById('networkRatio');
+      const networkDegree = document.getElementById('networkDegree');
+      const networkRatioOut = document.getElementById('networkRatioOut');
+      const networkDegreeOut = document.getElementById('networkDegreeOut');
+      const networkVerdict = document.getElementById('networkVerdict');
+      const netCols = 12, netRows = 7;
+      const netDirections = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+      let netStates = [], netChanged = [], netTick = 0, netLast = 0;
+
+      function resetNetworkDemo() {
+        netStates = Array.from({ length: netCols * netRows }, (_, index) => {
+          const row = Math.floor(index / netCols), col = index % netCols;
+          return ((row - 3) ** 2) / 6 + ((col - 5.2) ** 2) / 13 < 1 || (row === 2 && col === 9) ? 1 : 0;
+        });
+        netChanged = netStates.map(() => 0);
+        netTick = 0;
+      }
+
+      function netNeighbors(index, degree) {
+        const row = Math.floor(index / netCols), col = index % netCols;
+        const out = [];
+        for (const [dc, dr] of netDirections.slice(0, degree)) {
+          const c = col + dc, r = row + dr;
+          if (c >= 0 && c < netCols && r >= 0 && r < netRows) out.push(r * netCols + c);
+        }
+        return out;
+      }
+
+      function updateNetworkDemo(now) {
+        if (!networkCanvas) return;
+        const ratio = Number(networkRatio.value), degree = Number(networkDegree.value);
+        const expanding = ratio > degree;
+        const boundary = netStates.map((state, index) => {
+          const ns = netNeighbors(index, degree);
+          return ns.some(n => netStates[n] !== state) ? index : -1;
+        }).filter(index => index >= 0);
+        const next = netStates.slice();
+        for (let turn = 0; turn < Math.min(4, boundary.length); turn++) {
+          const index = boundary[(netTick * 7 + turn * 11) % boundary.length];
+          const ns = netNeighbors(index, degree);
+          const coop = ns.reduce((sum, n) => sum + netStates[n], 0);
+          if (expanding && !netStates[index] && coop >= Math.max(2, Math.floor(ns.length / 2))) next[index] = 1;
+          if (!expanding && netStates[index] && coop < Math.ceil(ns.length * .72)) next[index] = 0;
+          if (next[index] !== netStates[index]) netChanged[index] = now;
+        }
+        netStates = next;
+        netTick += 1;
+        if (netTick > 30 || netStates.every(Boolean) || netStates.every(v => !v)) resetNetworkDemo();
+      }
+
+      function drawNetworkDemo(now = 0) {
+        if (!networkCanvas) return;
+        const ratio = Number(networkRatio.value), degree = Number(networkDegree.value);
+        networkRatioOut.value = ratio.toFixed(1);
+        networkDegreeOut.value = String(degree);
+        const expanding = ratio > degree;
+        networkVerdict.textContent = expanding
+          ? `当前参数：${ratio.toFixed(1)} > ${degree}，合作边界倾向扩张`
+          : `当前参数：${ratio.toFixed(1)} ≤ ${degree}，合作边界倾向收缩`;
+        const rect = networkCanvas.getBoundingClientRect();
+        const W = rect.width, H = 300;
+        if (!W) return;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        networkCanvas.width = Math.round(W * dpr); networkCanvas.height = Math.round(H * dpr);
+        const ctx = networkCanvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        const padX = Math.max(34, W * .06), padY = 35;
+        const sx = (W - padX * 2) / (netCols - 1), sy = (H - padY * 2) / (netRows - 1);
+        const point = index => ({ x: padX + (index % netCols) * sx, y: padY + Math.floor(index / netCols) * sy });
+        ctx.lineWidth = 1;
+        for (let index = 0; index < netStates.length; index++) {
+          const a = point(index);
+          for (const neighbor of netNeighbors(index, degree)) {
+            if (neighbor <= index) continue;
+            const b = point(neighbor);
+            ctx.globalAlpha = netStates[index] === netStates[neighbor] ? .22 : .10;
+            ctx.strokeStyle = netStates[index] && netStates[neighbor] ? css('--blue') : css('--taupe');
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+        for (let index = 0; index < netStates.length; index++) {
+          const p = point(index), elapsed = now - netChanged[index];
+          if (elapsed >= 0 && elapsed < 800) {
+            ctx.globalAlpha = .28 * (1 - elapsed / 800); ctx.strokeStyle = css('--blue'); ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 8 + 9 * elapsed / 800, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.globalAlpha = 1; ctx.fillStyle = netStates[index] ? '#f4ba8e' : '#6a3a13';
+          ctx.strokeStyle = netStates[index] ? '#f4ba8e' : '#8a7160'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(4.5, Math.min(7, sx * .16)), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function animateNetworkDemo(now) {
+        if (!netLast) netLast = now;
+        if (now - netLast > 560) { updateNetworkDemo(now); netLast = now; }
+        drawNetworkDemo(now);
+        window.requestAnimationFrame(animateNetworkDemo);
+      }
+
+      const evoCanvas = document.getElementById('evolutionCanvas');
+      const evoReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const evoCols = 7, evoRows = 7;
+      const evoNodes = [];
+      let evoStates = [], evoChanged = [], evoStep = 0, evoLastStep = 0;
+
+      function buildEvolutionNetwork() {
+        evoNodes.length = 0;
+        for (let row = 0; row < evoRows; row++) {
+          for (let col = 0; col < evoCols; col++) {
+            const index = row * evoCols + col;
+            const jitterX = Math.sin(index * 12.9898) * .008;
+            const jitterY = Math.cos(index * 8.233) * .008;
+            const neighbors = [];
+            [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1]].forEach(([dr,dc]) => {
+              const r = row + dr, c = col + dc;
+              if (r >= 0 && r < evoRows && c >= 0 && c < evoCols) neighbors.push(r * evoCols + c);
+            });
+            evoNodes.push({
+              x: .17 + col / (evoCols - 1) * .66 + jitterX,
+              y: .17 + row / (evoRows - 1) * .66 + jitterY,
+              neighbors
+            });
+          }
+        }
+        resetEvolution();
+      }
+
+      function resetEvolution() {
+        evoStates = evoNodes.map((_, index) => {
+          const row = Math.floor(index / evoCols), col = index % evoCols;
+          const clusterA = (row - 3.1) ** 2 + (col - 2.4) ** 2 < 6.2;
+          const clusterB = (row - 1.1) ** 2 + (col - 5.1) ** 2 < 2.1;
+          return clusterA || clusterB || index % 13 === 0 ? 1 : 0;
+        });
+        evoChanged = evoStates.map(() => 0);
+        evoStep = 0;
+      }
+
+      function evolutionPayoff(index) {
+        const own = evoStates[index];
+        return evoNodes[index].neighbors.reduce((sum, neighbor) => {
+          const other = evoStates[neighbor];
+          if (own === 1) return sum + (other === 1 ? 1 : 0);
+          return sum + (other === 1 ? 1.55 : 0);
+        }, 0);
+      }
+
+      function updateEvolution(now) {
+        const payoffs = evoNodes.map((_, index) => evolutionPayoff(index));
+        const boundary = evoNodes.map((node, index) =>
+          node.neighbors.some(neighbor => evoStates[neighbor] !== evoStates[index]) ? index : -1
+        ).filter(index => index >= 0);
+        const next = evoStates.slice();
+        const changed = [];
+        for (let turn = 0; turn < Math.min(3, boundary.length); turn++) {
+          const focal = boundary[(evoStep * 5 + turn * 7) % boundary.length];
+          const candidates = [focal, ...evoNodes[focal].neighbors];
+          const model = candidates.reduce((best, candidate) =>
+            payoffs[candidate] > payoffs[best] ? candidate : best, focal);
+          if (next[focal] !== evoStates[model]) {
+            next[focal] = evoStates[model];
+            changed.push(focal);
+          }
+        }
+        if (evoStep > 0 && evoStep % 5 === 0 && boundary.length) {
+          const mutation = boundary[(evoStep * 11 + 3) % boundary.length];
+          next[mutation] = next[mutation] ? 0 : 1;
+          changed.push(mutation);
+        }
+        evoStates = next;
+        changed.forEach(index => { evoChanged[index] = now; });
+        evoStep += 1;
+        if (evoStep >= 28) resetEvolution();
+      }
+
+      function drawEvolution(now = 0) {
+        if (!evoCanvas) return;
+        const rect = evoCanvas.getBoundingClientRect();
+        const W = rect.width, H = rect.height;
+        if (!W || !H) return;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const targetW = Math.round(W * dpr), targetH = Math.round(H * dpr);
+        if (evoCanvas.width !== targetW || evoCanvas.height !== targetH) {
+          evoCanvas.width = targetW; evoCanvas.height = targetH;
+        }
+        const ctx = evoCanvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+
+        const taupe = css('--taupe');
+        const peach = css('--blue');
+        const defect = '#6a3a13';
+        const surface = css('--surface-2');
+        evoNodes.forEach((node, index) => {
+          node.neighbors.forEach(neighbor => {
+            if (neighbor <= index) return;
+            const other = evoNodes[neighbor];
+            ctx.globalAlpha = evoStates[index] === 1 && evoStates[neighbor] === 1 ? .24 : .11;
+            ctx.strokeStyle = evoStates[index] === evoStates[neighbor] ? peach : taupe;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(node.x * W, node.y * H);
+            ctx.lineTo(other.x * W, other.y * H);
+            ctx.stroke();
+          });
+        });
+
+        const baseRadius = Math.max(4.2, Math.min(7, W * .0115));
+        evoNodes.forEach((node, index) => {
+          const x = node.x * W, y = node.y * H;
+          const elapsed = now - evoChanged[index];
+          if (elapsed >= 0 && elapsed < 900) {
+            const pulse = baseRadius + 12 * (elapsed / 900);
+            ctx.globalAlpha = .28 * (1 - elapsed / 900);
+            ctx.strokeStyle = evoStates[index] ? peach : taupe;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(x, y, pulse, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = evoStates[index] ? peach : defect;
+          ctx.strokeStyle = evoStates[index] ? peach : taupe;
+          ctx.lineWidth = evoStates[index] ? 1 : 1.4;
+          ctx.shadowColor = evoStates[index] ? peach : surface;
+          ctx.shadowBlur = evoStates[index] ? 11 : 4;
+          ctx.beginPath(); ctx.arc(x, y, baseRadius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0;
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      function animateEvolution(now) {
+        if (!evoLastStep) evoLastStep = now;
+        if (now - evoLastStep >= 500) {
+          updateEvolution(now);
+          evoLastStep = now;
+        }
+        drawEvolution(now);
+        window.requestAnimationFrame(animateEvolution);
+      }
+
+      buildEvolutionNetwork();
+      if (evoReduceMotion) drawEvolution(0);
+      else window.requestAnimationFrame(animateEvolution);
+      resetNetworkDemo();
+      if (networkCanvas) {
+        if (evoReduceMotion) drawNetworkDemo(0);
+        else window.requestAnimationFrame(animateNetworkDemo);
+      }
+
+      toggle.addEventListener('click', function () {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('egt-theme', root.dataset.theme); } catch (_) {}
+        drawPhase();
+        drawEvolution(performance.now());
+        drawNetworkDemo(performance.now());
+      });
+      bInput.addEventListener('input', drawPhase); cInput.addEventListener('input', drawPhase);
+      const snowdriftDetails = document.getElementById('snowdriftDetails');
+      if (snowdriftDetails) snowdriftDetails.addEventListener('toggle', function () { if (snowdriftDetails.open) drawPhase(); });
+      if (networkRatio) networkRatio.addEventListener('input', function () { resetNetworkDemo(); drawNetworkDemo(performance.now()); });
+      if (networkDegree) networkDegree.addEventListener('input', function () { resetNetworkDemo(); drawNetworkDemo(performance.now()); });
+      window.addEventListener('resize', function () { drawPhase(); drawEvolution(performance.now()); drawNetworkDemo(performance.now()); });
+      drawPhase(); updateScrollUI();
+    }());
+  </script>
+</body>
+</html>
