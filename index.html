@@ -108,7 +108,7 @@
     .topnav { margin-left: auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
     .topnav::-webkit-scrollbar { display: none; }
     .topnav a { padding: 7px 10px; border-radius: 999px; color: var(--muted); font-size: .78rem; white-space: nowrap; }
-    .topnav a:hover { color: var(--text); background: var(--surface-glass); text-decoration: none; }
+    .topnav a:hover, .topnav a.active { color: var(--text); background: var(--surface-glass); text-decoration: none; }
     .theme-toggle {
       flex: 0 0 auto; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px;
       color: var(--text); background: var(--surface-glass); cursor: pointer;
@@ -165,26 +165,8 @@
     .evolution-visual:hover .evolution-equation,
     .evolution-visual:focus-visible .evolution-equation { opacity: 1; transform: translate(-50%, 0); }
 
-    .study-layout {
-      display: grid;
-      grid-template-columns: 210px minmax(0, 1120px);
-      justify-content: center;
-      gap: 46px;
-      align-items: start;
-      padding-bottom: 90px;
-    }
-    .rail { position: sticky; top: 88px; max-height: calc(100vh - 110px); overflow: auto; scrollbar-width: thin; }
-    .rail-block { padding: 17px 0; border-top: 1px solid var(--line); }
-    .rail-block:first-child { border-top: 0; }
-    .rail-title { margin: 0 0 11px; color: var(--muted); font-size: .68rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
-    .chapter-nav { display: grid; gap: 2px; }
-    .chapter-nav a { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 8px 9px; border-radius: 10px; color: var(--muted); font-size: .82rem; line-height: 1.4; }
-    .chapter-nav a span { color: var(--purple); font-weight: 900; }
-    .chapter-nav a:hover, .chapter-nav a.active { color: var(--text); background: var(--surface-glass); text-decoration: none; }
-    .rail-list { margin: 0; padding: 0; list-style: none; }
-    .rail-list li { padding: 5px 0; color: var(--muted); font-size: .78rem; line-height: 1.55; }
-    .rail-list strong { display: block; font-size: .8rem; }
-    .manuscript { min-width: 0; }
+    .study-layout { display: block; max-width: 1320px; padding-bottom: 90px; }
+    .manuscript { width: 100%; min-width: 0; }
     .chapter { scroll-margin-top: 82px; padding: 56px 0 62px; border-top: 1px solid var(--line); }
     .chapter:first-child { border-top: 0; padding-top: 18px; }
     .chapter-mark { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--cyan); font-size: .74rem; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
@@ -233,6 +215,25 @@
     .mechanism-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .mechanism-head h3 { margin-bottom: 4px; }
     .rule-pill { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--cyan); background: var(--formula); font-size: .76rem; font-weight: 900; }
+
+    .definition-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 22px 0 26px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+      background: var(--surface-glass);
+    }
+    .definition-item { padding: 18px 20px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .definition-item:nth-child(3n) { border-right: 0; }
+    .definition-item:nth-last-child(-n+3) { border-bottom: 0; }
+    .definition-item strong { display: block; margin-bottom: 5px; color: var(--blue); }
+    .definition-item p { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+    .quote-note { margin: 22px 0; padding: 21px 24px; border-left: 3px solid var(--purple); background: var(--formula); }
+    .quote-note p { margin-bottom: 8px; color: var(--text); font-size: 1rem; }
+    .quote-note small { display: block; color: var(--muted); line-height: 1.65; }
+    .method-bridge { margin: 28px 0; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(135deg, rgba(106,58,19,.16), transparent), var(--surface-glass); }
+    .method-bridge h4 { margin-top: 0; }
+    .two-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 22px 0; }
+    .two-column > div { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-glass); }
+    .two-column h4 { margin-top: 0; color: var(--blue); }
 
     .network-status { display: flex; justify-content: space-between; gap: 14px; align-items: center; padding: 12px 22px 17px; border-top: 1px solid var(--line); }
     .network-status strong { color: var(--cyan); }
@@ -368,13 +369,8 @@
     .footer { padding: 34px 0 52px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
     .footer-inner { display: flex; justify-content: space-between; gap: 20px; }
 
-    @media (max-width: 1260px) {
-      .study-layout { grid-template-columns: 190px minmax(0, 1fr); gap: 34px; }
-    }
     @media (max-width: 980px) {
       .wide { width: min(100% - 30px, 900px); }
-      .study-layout { display: block; }
-      .left-rail { display: none; }
       .hero-stage { grid-template-columns: minmax(0, 1fr) minmax(310px, .72fr); gap: 22px; }
       .hero h1 { font-size: clamp(4.1rem, 8.5vw, 5.3rem); }
       .logic-strip { grid-template-columns: 1fr; }
@@ -388,6 +384,11 @@
       .paper-map { grid-template-columns: 1fr; }
       .paper-map > div { border-right: 0; border-bottom: 1px solid var(--line); }
       .paper-map > div:last-child { border-bottom: 0; }
+      .definition-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .definition-item, .definition-item:nth-child(3n) { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .definition-item:nth-child(2n) { border-right: 0; }
+      .definition-item:nth-last-child(-n+3) { border-bottom: 1px solid var(--line); }
+      .definition-item:nth-last-child(-n+2) { border-bottom: 0; }
     }
     @media (max-width: 640px) {
       .wide { width: min(100% - 22px, 900px); }
@@ -412,6 +413,9 @@
       .footer-inner { display: block; }
       .network-status { display: block; }
       .network-legend { margin-top: 8px; }
+      .definition-grid, .two-column { grid-template-columns: 1fr; }
+      .definition-item, .definition-item:nth-child(2n), .definition-item:nth-child(3n), .definition-item:nth-last-child(-n+2) { border-right: 0; border-bottom: 1px solid var(--line); }
+      .definition-item:last-child { border-bottom: 0; }
     }
     @media print {
       :root, html[data-theme="dark"], html[data-theme="light"] {
@@ -419,7 +423,7 @@
         --text:#111827; --body:#364152; --muted:#64748b; --line:#d8dee8; --shadow:none; --formula:#f4f7fb;
       }
       body { background: #fff; }
-      .topbar, .progress, .rail, .theme-toggle { display: none !important; }
+      .topbar, .progress, .theme-toggle { display: none !important; }
       .wide { width: 100%; }
       .study-layout { display: block; }
       .manuscript { max-width: 820px; margin: auto; }
@@ -438,7 +442,7 @@
       <a class="brand" href="#top">EGT × ABM</a>
       <nav class="topnav" aria-label="顶部章节导航">
         <a href="#prologue">导论</a><a href="#ess">ESS</a><a href="#replicator">复制动态</a>
-        <a href="#cooperation">合作悖论</a><a href="#abm">ABM</a><a href="#frontier">EGT × ABM</a><a href="#references">文献</a>
+        <a href="#cooperation">合作悖论</a><a href="#frontier">高阶互动</a><a href="#references">文献</a>
       </nav>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深浅主题">◐</button>
     </div>
@@ -460,22 +464,6 @@
   </header>
 
   <div class="study-layout wide">
-    <aside class="rail left-rail" aria-label="章节时间轴">
-      <div class="rail-block">
-        <p class="rail-title">时间轴 / 章节</p>
-        <nav class="chapter-nav">
-          <a href="#prologue"><span>00</span>三个基本概念</a>
-          <a href="#ess"><span>01</span>ESS · 结果判据</a>
-          <a href="#replicator"><span>02</span>复制动态 · 过程</a>
-          <a href="#cooperation"><span>03</span>合作悖论与五机制</a>
-          <a href="#abm"><span>04</span>ABM 方法</a>
-          <a href="#frontier"><span>05</span>EGT × ABM</a>
-          <a href="#epilogue"><span>06</span>结论与启发</a>
-          <a href="#references"><span>07</span>参考文献</a>
-        </nav>
-      </div>
-    </aside>
-
     <main id="content" class="manuscript">
       <section id="prologue" class="chapter" aria-labelledby="prologue-title">
         <div class="chapter-mark">00 · 基本概念</div>
@@ -619,18 +607,32 @@
         <h2 id="replicator-title">复制动态：策略频率的连续时间演化</h2>
         <p class="chapter-lede">ESS 告诉我们某个状态能否抵抗稀有入侵，却没有描述群体怎样接近它。Taylor 与 Jonker 把“比平均表现更好的类型会增加”这一直觉写成了微分方程。</p>
 
+        <h3>先定义方程中的每一个量</h3>
+        <p>设群体中共有 $n$ 种策略，当前状态写成频率向量 $\mathbf x=(x_1,\ldots,x_n)$。复制动态追踪的是策略所占比例，不要求每个个体主动求解最优策略。</p>
+        <div class="definition-grid" aria-label="复制动态的变量定义">
+          <div class="definition-item"><strong>$x_i$：策略频率</strong><p>采用策略 $i$ 的个体占总群体的比例，满足 $x_i\ge0$ 且 $\sum_i x_i=1$。</p></div>
+          <div class="definition-item"><strong>$\dot x_i$：瞬时变化率</strong><p>$\dot x_i=dx_i/dt$。正值表示该策略所占比例正在增加，负值表示正在减少。</p></div>
+          <div class="definition-item"><strong>$f_i(\mathbf x)$：策略适应度</strong><p>策略 $i$ 在当前群体组成下的单位时间繁殖率或传播率。它可以来自生物繁殖，也可以表示模仿和学习的成功率。</p></div>
+          <div class="definition-item"><strong>$\bar f(\mathbf x)$：群体平均适应度</strong><p>按策略频率加权的平均值：$\bar f=\sum_jx_jf_j$。它是所有策略共同面对的比较基准。</p></div>
+          <div class="definition-item"><strong>$\pi_i$：博弈收益</strong><p>由收益矩阵或局部互动算出的得分。简单模型常令 $f_i=f_0+\omega\pi_i$，把收益映射为适应度。</p></div>
+          <div class="definition-item"><strong>$\mathbf x$：演化环境</strong><p>同一策略面对不同群体组成会获得不同收益，因此 $f_i$ 通常是 $\mathbf x$ 的函数。</p></div>
+        </div>
+        <p>平均适应度的含义可以用一个简单例子说明：若策略 1 占 $70\%$、适应度为 $1.2$，策略 2 占 $30\%$、适应度为 $0.8$，那么 $\bar f=0.7\times1.2+0.3\times0.8=1.08$。策略 1 高于平均值，会增加；策略 2 低于平均值，会减少。</p>
+
         <div class="formula">
           <div class="formula-label">复制动态</div>
           $$\boxed{\dot x_i=x_i\bigl(f_i(\mathbf x)-\bar f(\mathbf x)\bigr)}.$$
-          <p>策略 $i$ 的适应度高于群体平均值时，$x_i$ 增加；低于平均值时，$x_i$ 减少。两策略情形可进一步写成 $\dot x=x(1-x)(\pi_1-\pi_2)$。</p>
+          <p>$x_i$ 决定该策略当前有多少“可被复制的份额”，$f_i-\bar f$ 决定它相对群体是成功还是失败。只有相对表现影响频率；给所有策略的适应度同时加上相同常数，不会改变选择方向。</p>
           <div class="variable-note" aria-label="复制动态变量说明">
             <span>$x_i$：策略 $i$ 的群体频率</span>
             <span>$f_i$：策略 $i$ 的适应度或传播率</span>
-            <span>$\bar f$：群体平均适应度</span>
+            <span>$\bar f=\sum_jx_jf_j$：群体平均适应度</span>
           </div>
         </div>
 
-        <p>“复制”在这里泛指策略频率的增长。在生物演化中，它可以来自差异繁殖；在文化演化中，也可以来自模仿、学习或组织增长。方程比较的是相对收益：高于平均值的策略频率上升，低于平均值的策略频率下降。所有策略频率之和始终为 $1$，所以轨道被限制在策略单纯形上。</p>
+        <p>两种策略时，令策略 1 的比例为 $x$，策略 2 的比例为 $1-x$。由于 $\bar f=xf_1+(1-x)f_2$，第一种策略的方程可以直接化为</p>
+        $$\dot x=x[f_1-xf_1-(1-x)f_2]=x(1-x)(f_1-f_2).$$
+        <p>若适应度差与博弈收益差成正比，就得到常用形式 $\dot x=x(1-x)(\pi_1-\pi_2)$。这一步说明：两策略模型真正决定演化方向的是收益差，而不是任一策略收益的绝对大小。</p>
 
         <details>
           <summary>数学推导：从个体数量增长得到复制方程</summary>
@@ -735,142 +737,210 @@
       </section>
 
       <section id="cooperation" class="chapter" aria-labelledby="cooperation-title">
-        <div class="chapter-mark">03 · 1981–2006 · 合作问题</div>
+        <div class="chapter-mark">03 · 1964–2006 · 合作问题</div>
         <h2 id="cooperation-title">合作悖论与五种机制</h2>
-        <p class="chapter-lede">演化选择奖励相对成功。在一次性囚徒困境中，背叛者在面对合作与背叛时都比合作者多获得成本 $c$。如果群体完全混合，也没有亲缘、记忆、声誉、空间或组间竞争，合作比例会持续下降。</p>
+        <p class="chapter-lede">合作让别人受益，却让行动者承担成本。若收益差直接决定策略传播，背叛者为何没有消灭合作？先把这个悖论写成复制方程，再逐一说明五种机制改变了哪一种配对概率或选择层级。</p>
 
-        <h3>先证明合作为什么会消失</h3>
-        <p>用 donation game 表示一次合作行为：合作者支付成本 $c$，使对方获得收益 $b$，其中 $b&gt;c&gt;0$。令 $x$ 为合作者比例。在完全随机匹配下，收益矩阵与期望收益为</p>
+        <h3>基准模型：为什么没有机制时合作会消失</h3>
+        <p>我们使用 donation game 表示一次帮助行为。公式出现前，先固定策略、参数和随机匹配方式。</p>
+        <div class="definition-grid" aria-label="合作悖论的变量定义">
+          <div class="definition-item"><strong>$C$ 与 $D$：两种策略</strong><p>合作者 C 每次互动都提供帮助；背叛者 D 不提供帮助，也不承担帮助成本。</p></div>
+          <div class="definition-item"><strong>$b$：受助收益</strong><p>一名 C 的行动使对方增加 $b$ 单位收益。假设 $b&gt;0$。</p></div>
+          <div class="definition-item"><strong>$c$：行动成本</strong><p>提供帮助使行动者自身减少 $c$ 单位收益，通常假设 $b&gt;c&gt;0$。</p></div>
+          <div class="definition-item"><strong>$x$：合作频率</strong><p>随机抽取一个个体时，它采用 C 的概率；D 的比例为 $1-x$。</p></div>
+          <div class="definition-item"><strong>$\pi_C,\pi_D$：期望收益</strong><p>分别表示 C 与 D 在当前群体组成下，经过随机配对后的平均博弈收益。</p></div>
+          <div class="definition-item"><strong>完全混合</strong><p>每个人以相同概率遇到全体成员，因此 C 与 D 遇到合作者的概率都等于 $x$。</p></div>
+        </div>
+
         <div class="table-wrap">
           <table class="payoff" aria-label="Donation game 收益矩阵"><thead><tr><th>行玩家 \ 列玩家</th><th>合作 C</th><th>背叛 D</th></tr></thead><tbody><tr><td><strong>合作 C</strong></td><td>$b-c$</td><td>$-c$</td></tr><tr><td><strong>背叛 D</strong></td><td>$b$</td><td>$0$</td></tr></tbody></table>
         </div>
-        <div class="formula correction">
-          <div class="formula-label">完全混合的一次性博弈</div>
-          $$\pi_C=x(b-c)+(1-x)(-c)=bx-c,\qquad \pi_D=xb.$$
-          $$\boxed{\dot x=x(1-x)(\pi_C-\pi_D)=-c\,x(1-x)&lt;0},\qquad 0&lt;x&lt;1.$$
-          <p>背叛者的优势恒为 $\pi_D-\pi_C=c$，所以内部没有合作固定点，唯一渐进稳定的边界状态是 $x=0$。</p>
-          <div class="variable-note"><span>$x$：合作者比例</span><span>$b$：受助者获得的收益</span><span>$c$：施助者承担的成本</span><span>$\pi_C,\pi_D$：两种策略的期望收益</span></div>
-        </div>
+        <details open><summary>逐步推导：从收益矩阵到 $\dot x&lt;0$</summary><div class="details-body">
+          <div class="derivation-sequence">
+            <div class="math-step"><h4>计算合作者的期望收益</h4><p>C 以概率 $x$ 遇到 C，得到 $b-c$；以概率 $1-x$ 遇到 D，只付出成本，得到 $-c$：</p>$$\pi_C=x(b-c)+(1-x)(-c)=bx-c.$$</div>
+            <div class="math-step"><h4>计算背叛者的期望收益</h4><p>D 以概率 $x$ 遇到 C，免费获得 $b$；遇到 D 时得到 0：</p>$$\pi_D=xb+(1-x)0=bx.$$</div>
+            <div class="math-step"><h4>比较相对收益</h4>$$\pi_C-\pi_D=(bx-c)-bx=-c&lt;0.$$<p>背叛者的优势恒为 $c$，与当前合作比例无关。</p></div>
+            <div class="math-step"><h4>代入两策略复制动态</h4>$$\boxed{\dot x=x(1-x)(\pi_C-\pi_D)=-c\,x(1-x)&lt;0},\qquad 0&lt;x&lt;1.$$<p>只要群体中两种策略同时存在，合作比例就会下降；$x=0$ 是唯一渐进稳定边界。</p></div>
+          </div>
+        </div></details>
+        <div class="meaning"><strong>现实含义：</strong>在匿名、一次性、随机匹配且无法惩罚的环境中，帮助创造的收益流向对手，成本却由帮助者独自承担。总福利可能因合作提高，个体选择仍会淘汰合作。合作机制必须改变收益回流、互动历史、局部结构或选择层级中的至少一项。</div>
 
-        <p>Nowak 在 2006 年的综述中把关键问题写得很清楚：什么条件能够使合作带来的收益更经常回到合作类型，从而补偿成本 $c$？五种机制分别通过亲缘相关、重复相遇、声誉信息、局部结构和组间竞争改变收益与策略之间的相关性。以下阈值都来自各自的标准模型，使用时必须同时说明假设。</p>
+        <h3>为什么以下解析阈值常使用弱选择</h3>
+        <p>网络和群体模型通常先计算博弈收益 $P_i$，再将它映射为真实的繁殖或模仿适应度：</p>
+        $$\boxed{F_i=1-\omega+\omega P_i},\qquad 0\le\omega\le1.$$
+        <div class="definition-grid" aria-label="弱选择变量定义">
+          <div class="definition-item"><strong>$P_i$：博弈收益</strong><p>个体在 donation game、网络邻域或群组互动中获得的得分。</p></div>
+          <div class="definition-item"><strong>$F_i$：总适应度</strong><p>决定繁殖或被模仿概率的量，包含基线生存成分与博弈成分。</p></div>
+          <div class="definition-item"><strong>$\omega$：选择强度</strong><p>$\omega\ll1$ 称为弱选择：博弈只对总适应度造成小幅扰动；$\omega=0$ 对应中性漂变。</p></div>
+        </div>
+        <p>弱选择允许在 $\omega=0$ 附近做一阶 Taylor 展开，忽略 $O(\omega^2)$；空间相关先接近由网络结构决定的准稳态，再用配对近似求出选择方向。这样可以得到简洁阈值。强选择下，团簇快速形成和破裂，高阶相关不能轻易闭合，阈值需要模拟或更高阶近似重新计算。</p>
 
         <div class="mechanism">
-          <div class="mechanism-head"><h3>亲缘选择</h3><span class="rule-pill">$rb&gt;c$</span></div>
-          <p>帮助行为使施助者直接损失 $c$，但让受助者增加收益 $b$。如果双方在决定该行为的遗传或可传递特征上具有相关度 $r$，受助者收益中有比例 $r$ 会反馈到同一类型的传播。包容适合度的净变化为 $-c+rb$，因此 Hamilton 规则为</p>
+          <div class="mechanism-head"><h3>机制一：亲缘选择</h3><span class="rule-pill">$rb&gt;c$</span></div>
+          <p>亲缘选择关注帮助行为造成的基因传播后果。这里的相关度 $r$ 是一个统计量：受助者携带同一行为基因的概率，相对于群体基线提高了多少。</p>
+          <div class="definition-grid" aria-label="Hamilton 法则的变量定义">
+            <div class="definition-item"><strong>$c$：行动者的适合度成本</strong><p>帮助行为使行动者预期少留下的后代或基因拷贝数。</p></div>
+            <div class="definition-item"><strong>$b$：受助者的适合度收益</strong><p>受助者因帮助而增加的预期后代或基因拷贝数。</p></div>
+            <div class="definition-item"><strong>$r$：回归相关度</strong><p>$r=\operatorname{Cov}(g_i,g_j)/\operatorname{Var}(g_i)$，衡量行动者与受助者在目标基因上的统计关联。</p></div>
+          </div>
+          <div class="quote-note"><p>直观表述：如果帮助的成本小于受助收益乘以双方相关度，即 $c&lt;rb$，促成该行为的遗传变体就可能增加。</p><small>常见的 Haldane 轶事是“愿意救两个兄弟或八个堂表亲”：$2\times\tfrac12=1$、$8\times\tfrac18=1$。这两个数落在中性边界；严格受到选择偏好需要加权收益大于成本。该轶事早于 Hamilton 1964 年的正式理论。</small></div>
           $$\boxed{rb&gt;c\quad\Longleftrightarrow\quad r&gt;\frac cb}.$$
-          <details><summary>数学说明：相关度怎样进入选择梯度？</summary><div class="details-body"><p>将一个稀有合作等位基因对携带者自身繁殖成功的边际影响记为 $-c$，对互动对象繁殖成功的边际影响记为 $b$。互动对象相对于群体平均的基因相关度为 $r$。在弱选择和加性效应下，该等位基因的一阶选择梯度与 $-c+rb$ 同号。这里的 $r$ 是相对于群体基线的回归相关度，并不等同于日常语言中的亲密程度。</p></div></details>
-          <div class="meaning"><strong>怎样理解：</strong>合作成本越低、给受助者带来的收益越高，维持合作所需的相关度越低。这里的相关度也可以来自稳定的文化传递或类型同配，不能简单理解为血缘距离。</div>
-        </div>
-
-        <div class="mechanism">
-          <div class="mechanism-head"><h3>直接互惠</h3><span class="rule-pill">$w&gt;c/b$</span></div>
-          <p>当同一对手可能再次相遇时，当前行为会影响后续回应。Axelrod 的 Tit-for-Tat（TFT）第一轮合作，以后复制对手上一轮行动。对 donation game，TFT 与 TFT 每轮获得 $b-c$；无条件背叛者 AllD 面对 TFT 只在第一轮得到 $b$。若每轮后继续相遇的概率为 $w$，合作居民抵抗 AllD 的条件化为</p>
-          $$\boxed{w&gt;\frac cb}.$$
-          <details><summary>完整推导：从重复收益矩阵到 TFT 的种群动力学</summary><div class="details-body">
+          <details open><summary>完整推导：Price 方程怎样得到 Hamilton 法则</summary><div class="details-body">
             <div class="derivation-sequence">
-              <div class="math-step"><h4>构造无限重复博弈的收益矩阵</h4><p>设单轮囚徒困境收益满足 $T&gt;R&gt;P&gt;S$，未来收益折扣为 $\delta\in(0,1)$。TFT 第一轮合作，以后复制对手上一轮行动；AllD 每轮背叛。因此四种配对的折扣总收益为</p>
-                <div class="table-wrap"><table class="payoff" aria-label="TFT 与 AllD 的重复博弈收益矩阵"><thead><tr><th>行策略 \ 列策略</th><th>TFT</th><th>AllD</th></tr></thead><tbody><tr><td><strong>TFT</strong></td><td>$V_{TT}=\dfrac{R}{1-\delta}$</td><td>$V_{TD}=S+\dfrac{\delta P}{1-\delta}$</td></tr><tr><td><strong>AllD</strong></td><td>$V_{DT}=T+\dfrac{\delta P}{1-\delta}$</td><td>$V_{DD}=\dfrac{P}{1-\delta}$</td></tr></tbody></table></div>
-                <p>TFT–AllD 的第一轮中，TFT 得到 $S$、AllD 得到 $T$；从第二轮起双方都背叛，每轮得到 $P$。</p></div>
-
-              <div class="math-step"><h4>计算群体中的期望收益</h4><p>令 TFT 的群体比例为 $x$，AllD 的比例为 $1-x$。随机匹配下</p>
-                $$\begin{aligned}
-                \pi_{TFT}(x)&amp;=xV_{TT}+(1-x)V_{TD},\\
-                \pi_{AllD}(x)&amp;=xV_{DT}+(1-x)V_{DD}.
-                \end{aligned}$$
-                <p>代入四个折扣收益：</p>
-                $$\begin{aligned}
-                \pi_{TFT}(x)&amp;=x\frac{R}{1-\delta}+(1-x)\left(S+\frac{\delta P}{1-\delta}\right),\\
-                \pi_{AllD}(x)&amp;=x\left(T+\frac{\delta P}{1-\delta}\right)+(1-x)\frac{P}{1-\delta}.
-                \end{aligned}$$
-              </div>
-
-              <div class="math-step"><h4>化简收益差</h4><p>定义 TFT 在 TFT 环境中的相对优势</p>
-                $$A\equiv V_{TT}-V_{DT}=\frac{R-T+\delta(T-P)}{1-\delta}.$$
-                <p>而 TFT 在 AllD 环境中的相对收益为</p>
-                $$V_{TD}-V_{DD}=S-P&lt;0.$$
-                <p>所以群体收益差化为</p>
-                $$\boxed{\pi_{TFT}-\pi_{AllD}=xA+(1-x)(S-P)}.$$
-              </div>
-
-              <div class="math-step"><h4>代入复制动态并判断边界</h4>
-                $$\dot x=x(1-x)\left[xA+(1-x)(S-P)\right].$$
-                <p>当 $x\to1$ 时，AllD 能否入侵由 $A$ 的符号决定。要求 $A&gt;0$：</p>
-                $$R-T+\delta(T-P)&gt;0
-                \iff\boxed{\delta&gt;\frac{T-R}{T-P}}.$$
-                <p>在 donation game 中，$T=b$、$R=b-c$、$P=0$，于是得到 $\delta&gt;c/b$。</p>
-              </div>
-
-              <div class="math-step"><h4>求内部临界比例</h4><p>因为 $S-P&lt;0$，稀有 TFT 无法从近乎全 AllD 的群体中自动扩张。若 $A&gt;0$，系统存在一个不稳定内部阈值</p>
-                $$\boxed{x^*=\frac{P-S}{A+P-S}}.$$
-                <p>初始 $x&gt;x^*$ 时，TFT 走向高频；$x&lt;x^*$ 时，AllD 继续扩张。这说明“合作居民能抵抗背叛入侵”和“少量合作者能入侵全背叛群体”是两个不同命题。</p></div>
+              <div class="math-step"><h4>定义基因状态与适合度</h4><p>令 $g_i\in\{0,1\}$ 表示个体 $i$ 是否携带合作等位基因，$g_j$ 表示其互动对象的状态，$p=\mathbb E[g_i]$ 是该基因频率，$W_i$ 是个体 $i$ 的繁殖成功。</p></div>
+              <div class="math-step"><h4>写出 Price 方程</h4>$$\bar W\,\Delta p=\operatorname{Cov}(W_i,g_i)+\mathbb E(W_i\Delta g_i).$$<p>若遗传传递无系统偏差，第二项为 0；基因频率变化由适合度与基因状态的协方差决定。</p></div>
+              <div class="math-step"><h4>把帮助的成本和收益写入适合度</h4><p>在加性、弱选择近似下，令</p>$$W_i=W_0+\omega(-cg_i+bg_j).$$<p>$W_0$ 是所有个体共有的基线适合度；$-cg_i$ 是携带者付出的直接成本；$bg_j$ 表示互动对象的合作相关状态带来的间接收益项。</p></div>
+              <div class="math-step"><h4>展开协方差</h4>$$\begin{aligned}\operatorname{Cov}(W_i,g_i)&amp;=\omega\operatorname{Cov}(-cg_i+bg_j,g_i)\\&amp;=\omega[-c\operatorname{Var}(g_i)+b\operatorname{Cov}(g_j,g_i)].\end{aligned}$$</div>
+              <div class="math-step"><h4>提取相关度并判断符号</h4><p>定义 $r=\operatorname{Cov}(g_i,g_j)/\operatorname{Var}(g_i)$，得到</p>$$\bar W\,\Delta p=\omega\operatorname{Var}(g_i)(-c+rb).$$<p>只要 $\omega&gt;0$、$\operatorname{Var}(g_i)&gt;0$、$\bar W&gt;0$，$\Delta p$ 的符号完全由 $-c+rb$ 决定，于是得到 $rb&gt;c$。</p></div>
             </div>
-            <div class="variable-note"><span>$T,R,P,S$：诱惑、合作奖励、共同背叛、受骗收益</span><span>$\delta$：未来折扣或继续相遇概率</span><span>$x$：TFT 的群体比例</span><span>$x^*$：合作得以扩张所需的临界初始比例</span></div>
           </div></details>
-          <div class="meaning"><strong>怎样理解：</strong>$\delta$ 越大，关系越可能持续，当前背叛造成的未来损失越重要；$T-R$ 越大，短期背叛诱惑越强，维持合作所需的 $\delta$ 越高。内部阈值 $x^*$ 还说明，长期关系本身可能不够，群体中需要先有足够多的条件合作者。</div>
+          <div class="meaning"><strong>现实含义：</strong>$r$ 不是感情亲密度，也不只由家谱决定；空间同配、有限扩散和稳定文化传递也可能形成正相关。若一个亲兄弟获得的收益与行动者付出的成本相同，则 $r=1/2$ 仍不足以使行为扩张；收益必须再大一些。</div>
         </div>
 
         <div class="mechanism">
-          <div class="mechanism-head"><h3>间接互惠</h3><span class="rule-pill">$q&gt;c/b$</span></div>
-          <p>互动对象不必是过去帮助过自己的人。只要帮助行为能形成可观察的声誉，第三方也可能在未来提供回报。标准近似中，声誉被正确知晓的概率为 $q$；合作带来的预期声誉收益为 $qb$，因此条件为</p>
-          $$\boxed{qb&gt;c\quad\Longleftrightarrow\quad q&gt;\frac cb}.$$
-          <details><summary>数学说明：为什么声誉准确度形成阈值？</summary><div class="details-body"><p>考虑一阶稀有突变比较。合作者每次帮助付出 $c$。其良好声誉只有以概率 $q$ 被未来施助者识别，识别后得到收益 $b$，所以与声誉相关的期望回报为 $qb$。净选择差为 $qb-c$。在更一般模型中，评价规范、观察误差、二阶声誉和错误修复都会进入 $q$ 的有效值，因此 $q&gt;c/b$ 是标准模型的基准，不是所有声誉系统的通式。</p></div></details>
-          <div class="meaning"><strong>怎样理解：</strong>帮助的成本越高，声誉系统就必须越准确。记录缺失、身份更换或错误评价都会降低有效 $q$，使原本看似透明的平台重新接近一次性匿名博弈。</div>
+          <div class="mechanism-head"><h3>机制二：直接互惠</h3><span class="rule-pill">$\delta&gt;c/b$</span></div>
+          <p>直接互惠要求同一对主体重复相遇。Tit-for-Tat（TFT）第一轮合作，此后复制对手上一轮行动；AllD 每轮都背叛。未来越重要，今天背叛造成的后续损失越大。</p>
+          <div class="definition-grid" aria-label="重复博弈变量定义">
+            <div class="definition-item"><strong>$T,R,P,S$：单轮收益</strong><p>分别是背叛诱惑、共同合作奖励、共同背叛收益和单方面受骗收益，满足 $T&gt;R&gt;P&gt;S$。</p></div>
+            <div class="definition-item"><strong>$\delta$ 或 $w$：未来权重</strong><p>可解释为每轮后继续相遇的概率，或下一期收益的折扣因子，取值在 0 与 1 之间。</p></div>
+            <div class="definition-item"><strong>$x$ 与 $x^*$</strong><p>$x$ 是 TFT 比例；$x^*$ 是 TFT 收益开始超过 AllD 的临界群体比例。</p></div>
+          </div>
+          <div class="formula"><div class="formula-label">两个不同的结论</div>
+            $$\boxed{\delta&gt;\frac{T-R}{T-P}}\quad\text{保证合作居民抵抗 AllD 入侵},$$
+            $$\boxed{x&gt;x^*}\quad\text{在 }A&gt;0\text{ 时保证群体从当前状态走向更多合作}.$$
+            <p>在 donation game 中，$T=b$、$R=b-c$、$P=0$，第一条化为 $\delta&gt;c/b$。</p>
+          </div>
+          <details open><summary>完整推导：重复收益矩阵、边界稳定性与启动阈值</summary><div class="details-body">
+            <div class="derivation-sequence">
+              <div class="math-step"><h4>构造无限重复收益矩阵</h4><div class="table-wrap"><table class="payoff" aria-label="TFT 与 AllD 的重复博弈收益矩阵"><thead><tr><th>行策略 \ 列策略</th><th>TFT</th><th>AllD</th></tr></thead><tbody><tr><td><strong>TFT</strong></td><td>$V_{TT}=\dfrac{R}{1-\delta}$</td><td>$V_{TD}=S+\dfrac{\delta P}{1-\delta}$</td></tr><tr><td><strong>AllD</strong></td><td>$V_{DT}=T+\dfrac{\delta P}{1-\delta}$</td><td>$V_{DD}=\dfrac{P}{1-\delta}$</td></tr></tbody></table></div><p>TFT 与 AllD 第一轮分别得到 $S$ 和 $T$，此后互相背叛并每轮得到 $P$。</p></div>
+              <div class="math-step"><h4>计算群体期望收益</h4>$$\begin{aligned}\pi_{TFT}(x)&amp;=xV_{TT}+(1-x)V_{TD},\\\pi_{AllD}(x)&amp;=xV_{DT}+(1-x)V_{DD}.\end{aligned}$$</div>
+              <div class="math-step"><h4>化简收益差</h4><p>令</p>$$A=V_{TT}-V_{DT}=\frac{R-T+\delta(T-P)}{1-\delta},$$<p>且 $V_{TD}-V_{DD}=S-P&lt;0$，因此</p>$$\pi_{TFT}-\pi_{AllD}=xA+(1-x)(S-P).$$</div>
+              <div class="math-step"><h4>检查全 TFT 边界</h4><p>当 $x\to1$，要求 $A&gt;0$：</p>$$R-T+\delta(T-P)&gt;0\iff\boxed{\delta&gt;\frac{T-R}{T-P}}.$$</div>
+              <div class="math-step"><h4>求内部临界比例</h4><p>令收益差为 0：</p>$$\boxed{x^*=\frac{P-S}{A+P-S}}.$$<p>若 $A&gt;0$，这个内部点不稳定：$x&gt;x^*$ 时 TFT 增加，$x&lt;x^*$ 时 AllD 增加。</p></div>
+            </div>
+          </div></details>
+          <div class="meaning"><strong>现实含义：</strong>较大的 $\delta$ 代表关系更稳定、未来损失更受重视。它能保护已经形成的合作秩序，却不能保证一个孤立的 TFT 自动进入全背叛群体；启动合作还需要足够的初始密度、同配互动或组织支持。</div>
         </div>
 
         <div class="mechanism">
-          <div class="mechanism-head"><h3>网络互惠</h3><span class="rule-pill">$b/c&gt;k$</span></div>
-          <p>完全混合模型让每个合作者都以同样概率遇到所有人。规则图把互动限制在 $k$ 个邻居内，合作者可能形成相邻团簇。团簇内部的合作收益反复留在合作者之间；选择主要发生在合作与背叛的边界。Ohtsuki 等人在大规则图、弱选择、donation game 和 death–birth 更新下得到</p>
-          $$\boxed{\frac bc&gt;k}.$$
+          <div class="mechanism-head"><h3>机制三：间接互惠</h3><span class="rule-pill">$q&gt;c/b$</span></div>
+          <p>间接互惠不要求受助者本人回报帮助。行动被记录为声誉，未来的第三方依据声誉决定是否帮助。一个完整模型包含两部分：行动规则决定“面对何种声誉采取什么行动”，评价规范决定“观察到一次行动后怎样更新行动者的声誉”。</p>
+          <div class="definition-grid" aria-label="间接互惠变量定义">
+            <div class="definition-item"><strong>$q$：声誉知晓概率</strong><p>主体在决策时正确知道对方声誉的概率，综合了观察覆盖率、身份连续性和记录准确性。</p></div>
+            <div class="definition-item"><strong>DISC：判别式合作者</strong><p>帮助声誉良好者；若知道对方是背叛者则拒绝帮助。</p></div>
+            <div class="definition-item"><strong>DEF：无条件背叛者</strong><p>无论对方声誉如何都不提供帮助，因此从不支付成本 $c$。</p></div>
+            <div class="definition-item"><strong>$s\in\{G,B\}$：声誉状态</strong><p>最简模型把声誉分为 Good 与 Bad；连续或私人声誉需要更复杂的状态空间。</p></div>
+            <div class="definition-item"><strong>Image scoring</strong><p>帮助使行动者的分数上升，拒绝帮助使分数下降；它是最早期的基准评价规范。</p></div>
+            <div class="definition-item"><strong>$p_{GG},p_{BG}$</strong><p>分别表示当前为 G 或 B 时，下一次评价后成为 G 的概率。</p></div>
+          </div>
+          <details><summary>声誉为何可以写成马尔可夫链</summary><div class="details-body"><p>若下一次声誉只取决于当前声誉、刚发生的行动和评价误差，二元声誉就是两状态马尔可夫链。令当前良好声誉比例为 $g_t$，则</p>$$g_{t+1}=g_t p_{GG}+(1-g_t)p_{BG}.$$<p>平稳分布满足 $g_{t+1}=g_t=g^*$，所以</p>$$\boxed{g^*=\frac{p_{BG}}{1-p_{GG}+p_{BG}}}.$$<p>$p_{GG}$ 与 $p_{BG}$ 由行动规则、评价规范、执行错误和观察错误共同决定。这个公式先回答“社会中好声誉有多少”，再进入策略收益比较。</p></div></details>
+          <details open><summary>完整推导：不完全声誉信息怎样产生 $q&gt;c/b$</summary><div class="details-body">
+            <div class="derivation-sequence">
+              <div class="math-step"><h4>写出行为概率</h4><p>DISC 遇到 DISC 时知道对方是合作者并相互帮助；遇到 DEF 时，以概率 $q$ 知道其坏声誉并拒绝，以概率 $1-q$ 不知情而误帮。DEF 永不帮助。</p></div>
+              <div class="math-step"><h4>构造有效收益矩阵</h4><div class="table-wrap"><table class="payoff" aria-label="间接互惠的不完全信息收益矩阵"><thead><tr><th>行策略 \ 列策略</th><th>DISC</th><th>DEF</th></tr></thead><tbody><tr><td><strong>DISC</strong></td><td>$b-c$</td><td>$-c(1-q)$</td></tr><tr><td><strong>DEF</strong></td><td>$b(1-q)$</td><td>$0$</td></tr></tbody></table></div><p>DISC–DEF 之间只有在声誉未知时才会发生误帮助，所以相关收益都乘以 $1-q$。</p></div>
+              <div class="math-step"><h4>检查合作居民能否抵抗 DEF</h4><p>在几乎全 DISC 的群体中，居民收益为 $b-c$；稀有 DEF 从误帮助中得到 $b(1-q)$。要求</p>$$b-c&gt;b(1-q).$$</div>
+              <div class="math-step"><h4>整理阈值</h4>$$b-c&gt;b-bq\iff bq&gt;c\iff\boxed{q&gt;\frac cb}.$$</div>
+            </div>
+          </div></details>
+          <div class="meaning"><strong>现实含义：</strong>帮助成本越高，声誉信息就必须越完整。记录缺失、账号更换、观察错误和评价操纵都会降低有效 $q$。阈值属于二元声誉、简单行动规则下的基准；换用 standing 等评价规范后，声誉的平稳分布和抗误差能力都会变化。</div>
+        </div>
+
+        <div class="mechanism">
+          <div class="mechanism-head"><h3>机制四：网络互惠，以及 ABM 从哪里进入</h3><span class="rule-pill">$b/c&gt;k$</span></div>
+          <p>网络把完全混合改成局部互动。每个节点是一名主体，每条边规定谁与谁博弈。$k$-规则图要求每个节点恰好有 $k$ 个邻居。合作者能否形成相邻团簇，取决于局部收益如何通过更新规则改变节点策略。</p>
+          <div class="definition-grid" aria-label="网络互惠变量与更新定义">
+            <div class="definition-item"><strong>$k$：节点度数</strong><p>每个主体拥有的邻居数，也是局部互动范围的大小。</p></div>
+            <div class="definition-item"><strong>$P_i$ 与 $F_i$</strong><p>$P_i$ 是节点 $i$ 从邻居获得的博弈收益，$F_i=1-\omega+\omega P_i$ 是竞争繁殖的适应度。</p></div>
+            <div class="definition-item"><strong>DB：Death–Birth</strong><p>先随机选择一个节点死亡，再让它的邻居按适应度竞争空位；胜者的后代继承其策略。</p></div>
+          </div>
+          <div class="plain-note"><strong>为什么更新顺序重要：</strong>DB 的竞争只发生在死亡节点的邻居之间，保留局部结构效应。Birth–Death（BD）先在全群体选择繁殖者，再从其邻居中淘汰一个节点，得到的合作条件通常不同。$b/c&gt;k$ 必须与 DB、弱选择、大 $N$ 和规则图这些假设一起陈述。</div>
 
           <div class="phase-panel" aria-label="网络互惠机制演示">
             <div class="phase-head"><strong>团簇边界演示</strong><div class="phase-controls"><div class="control"><label for="networkRatio">$b/c$</label><input id="networkRatio" type="range" min="1" max="10" step="0.2" value="5.2"><output id="networkRatioOut">5.2</output></div><div class="control"><label for="networkDegree">$k$</label><input id="networkDegree" type="range" min="2" max="8" step="2" value="4"><output id="networkDegreeOut">4</output></div></div></div>
             <canvas id="networkCanvas" height="300" aria-label="合作与背叛在局部规则网络上的团簇变化示意"></canvas>
             <div class="network-status"><strong id="networkVerdict">当前参数满足 $b/c&gt;k$</strong><div class="network-legend"><span><i class="legend-dot c"></i>合作 C</span><span><i class="legend-dot d"></i>背叛 D</span></div></div>
-            <div class="phase-caption">这是对“边界扩张或收缩”的概念演示。严格阈值来自弱选择下的解析推导，动画本身不承担数值验证。</div>
+            <div class="phase-caption">动画只展示边界扩张与收缩的微观逻辑；解析阈值来自弱选择下的演化图论计算。</div>
           </div>
 
-          <details><summary>数学推导：从 $\sigma$ 规则得到 $b/c&gt;k$</summary><div class="details-body"><p>对称二策略博弈写成收益矩阵 $\begin{pmatrix}a&amp;b_0\\c_0&amp;d\end{pmatrix}$。在大 $k$-规则图、弱选择和 death–birth 更新下，合作策略受选择偏好可写为结构系数规则</p>$$\sigma a+b_0&gt;c_0+\sigma d,\qquad \sigma=\frac{k+1}{k-1}.$$<p>对 donation game，有 $a=B-C$、$b_0=-C$、$c_0=B$、$d=0$。代入后</p>$$\sigma(B-C)-C&gt;B\iff B(\sigma-1)&gt;C(\sigma+1).$$<p>又因为</p>$$\frac{\sigma+1}{\sigma-1}=\frac{\frac{k+1}{k-1}+1}{\frac{k+1}{k-1}-1}=k,$$<p>所以得到 $B/C&gt;k$。这里用 $B,C$ 表示收益与成本，避免与一般矩阵元素 $b_0,c_0$ 混淆。若采用 birth–death 更新、强选择或异质图，$\sigma$ 及阈值都会改变。</p></div></details>
-          <div class="meaning"><strong>怎样理解：</strong>$k$ 越大，每个主体接触的人越多，局部团簇越接近完全混合，合作收益越容易流向团簇外部，因此需要更高的 $b/c$ 才能维持合作。网络更密并不必然更有利于合作。</div>
+          <details open><summary>完整推导：从结构系数 $\sigma$ 得到 $b/c&gt;k$</summary><div class="details-body">
+            <div class="derivation-sequence">
+              <div class="math-step"><h4>写出一般二策略博弈</h4><p>收益矩阵记为 $\begin{pmatrix}a&amp;b_0\\c_0&amp;d\end{pmatrix}$。在大 $k$-规则图、弱选择与 DB 更新下，配对近似把局部相关压缩为结构系数</p>$$\sigma=\frac{k+1}{k-1},$$<p>合作策略受选择偏好的条件为</p>$$\sigma a+b_0&gt;c_0+\sigma d.$$</div>
+              <div class="math-step"><h4>代入 donation game</h4><p>为避免与矩阵元素混淆，此处用 $B$ 表示收益、$C$ 表示成本：</p>$$a=B-C,\quad b_0=-C,\quad c_0=B,\quad d=0.$$<p>代入得到</p>$$\sigma(B-C)-C&gt;B.$$</div>
+              <div class="math-step"><h4>整理收益项与成本项</h4>$$B(\sigma-1)&gt;C(\sigma+1)\iff\frac BC&gt;\frac{\sigma+1}{\sigma-1}.$$</div>
+              <div class="math-step"><h4>化简结构系数</h4>$$\sigma+1=\frac{2k}{k-1},\qquad\sigma-1=\frac2{k-1},$$ $$\frac{\sigma+1}{\sigma-1}=k.$$<p>因此</p>$$\boxed{\frac BC&gt;k}.$$</div>
+            </div>
+          </div></details>
+
+          <div class="method-bridge">
+            <h4>为什么网络互惠的计算机实验属于 ABM</h4>
+            <p>网络互惠是演化博弈论中的机制；把节点的局部互动和策略变化逐步运行起来，就是基于主体建模（Agent-Based Modeling）。统计物理文献也常称其为蒙特卡洛模拟或格点模型模拟。</p>
+            <div class="definition-grid" aria-label="网络互惠作为 ABM 的五个特征">
+              <div class="definition-item"><strong>自主主体</strong><p>每个节点保存自己的策略 C 或 D，以及收益、记忆或更新参数。</p></div>
+              <div class="definition-item"><strong>空间环境</strong><p>主体嵌入格点、$k$-规则图、复杂网络或超图，连接关系限制可见邻居。</p></div>
+              <div class="definition-item"><strong>局部互动</strong><p>每个 Agent 只与邻居博弈并累计局部收益，不直接读取全局合作率。</p></div>
+              <div class="definition-item"><strong>策略更新</strong><p>DB、模仿最高收益者或 Fermi 规则把局部收益差转化为状态变化。</p></div>
+              <div class="definition-item"><strong>宏观涌现</strong><p>重复微观更新后统计合作率、团簇、固定概率和吸收时间。</p></div>
+              <div class="definition-item"><strong>无中央控制</strong><p>没有全局协调者指定团簇；宏观结构来自节点的局部规则。</p></div>
+            </div>
+            <div class="two-column"><div><h4>解析分析</h4><p>用演化图论、配对近似与 $\sigma$ 规则推导阈值，说明在明确极限下什么条件足以支持合作。</p></div><div><h4>ABM 模拟</h4><p>显式运行有限节点和随机更新，检验解析式，并研究强选择、异质网络、暂态和非平衡路径。</p></div></div>
+          </div>
+          <p>Nowak 与 May（1992）的二维格点模型是经典实例：每个位置采用 C 或 D，只与局部邻居博弈，再复制邻域中最高收益策略。孤立合作者很快消失，合作团簇内部却能反复交换收益。这个结果说明全局频率 $x_C$ 不足以描述空间系统，还要记录 $CC$ 边、团簇尺寸或直接保留节点状态。</p>
+          <details><summary>ABM 实操：一次网络演化实验需要记录什么</summary><div class="details-body"><div class="abm-flow"><div class="abm-step"><h4>初始化</h4><p>给定 $N$、网络 $G$、初始策略、随机种子与边界条件。</p></div><div class="abm-step"><h4>计算局部收益</h4><p>$P_i=\sum_{j\in\mathcal N_i}u(s_i,s_j)$；需要说明累计收益是否按度数归一化。</p></div><div class="abm-step"><h4>执行更新</h4><p>按 DB 或其他规则选择死亡、繁殖或模仿事件；同步与异步更新不能混用。</p></div><div class="abm-step"><h4>重复与统计</h4><p>记录 $x_C(t)$、团簇、固定概率 $\rho_C$ 和吸收时间，并对多随机种子取置信区间。</p></div></div><p>有限人口中，中性单个突变体的固定概率为 $1/N$。因此 $\rho_C&gt;1/N$ 表示选择有利于合作固定，它与某时刻合作率较高是不同结论。</p></div></details>
+          <div class="meaning"><strong>现实含义：</strong>$k$ 越大，局部环境越接近完全混合，合作收益越容易流出团簇，因此维持合作需要更高的 $b/c$。网络更密不自动意味着更合作；更新顺序、收益归一化与连接相关同样重要。</div>
         </div>
 
         <div class="mechanism">
-          <div class="mechanism-head"><h3>群体选择</h3><span class="rule-pill">$b/c&gt;1+n/m$</span></div>
-          <p>组内比较有利于背叛，因为背叛者不承担成本；组间比较可能有利于合作，因为合作较多的组平均收益更高、增长更快或更容易分裂。两层选择方向相反，合作能否增加取决于组间差异能否维持。</p>
-          $$\boxed{\frac bc&gt;1+\frac nm}.$$
-          <details><summary>数学说明：群体选择阈值的模型范围</summary><div class="details-body"><p>Nowak 总结的是一个特定的多层选择模型：人口分成 $m$ 个组，每组最多约 $n$ 人；个体在组内繁殖，达到上限的组以较小概率分裂，并随机移除另一组以维持组数。在弱选择和组分裂相对稀少的极限下，计算给出 $b/c&gt;1+n/m$。这个条件可等价写成</p>$$b-c\left(1+\frac nm\right)&gt;0.$$<p>增大组数 $m$ 有利于维持组间变异；增大组规模 $n$ 会加强组内竞争。迁移率、分裂规则和组间竞争方式改变后，阈值需要重新推导。</p><div class="variable-note"><span>$n$：典型组规模</span><span>$m$：组数</span><span>$b,c$：合作产生的收益与成本</span></div></div></details>
-          <div class="meaning"><strong>怎样理解：</strong>组数 $m$ 越多，群体之间越容易保留可供选择的差异；单组规模 $n$ 越大，背叛者在组内扩张的机会越多。现实组织若希望依靠组间比较促进合作，需要让组间差异能够持续存在。</div>
+          <div class="mechanism-head"><h3>机制五：群体选择</h3><span class="rule-pill">$b/c&gt;1+n/m$</span></div>
+          <p>群体选择同时存在两个方向相反的过程：同一组内，背叛者不承担成本，因而相对合作者有优势；不同组之间，合作比例高的组平均收益更高，更快增长或分裂。</p>
+          <div class="definition-grid" aria-label="群体选择变量定义">
+            <div class="definition-item"><strong>$m$：群体中的组数</strong><p>系统维持的子群体或 deme 数量；组分裂时随机淘汰另一组，以保持 $m$ 不变。</p></div>
+            <div class="definition-item"><strong>$n$：单组最大规模</strong><p>一个组达到 $n$ 人后才有机会分裂；总人口上限约为 $mn$。</p></div>
+            <div class="definition-item"><strong>$x_g$：第 $g$ 组合作率</strong><p>该组中 C 的比例。组间选择需要不同组的 $x_g$ 保持差异。</p></div>
+            <div class="definition-item"><strong>$\eta$：组分裂概率</strong><p>组达到容量后发生分裂的概率；解析阈值采用稀有分裂极限 $\eta\ll1$。</p></div>
+            <div class="definition-item"><strong>$\phi_C$：组内固定概率</strong><p>单个 C 在一个主要由 D 构成的组内最终占满该组的概率。</p></div>
+            <div class="definition-item"><strong>$\Phi_C$：组间固定概率</strong><p>一个合作组在其余背叛组之间最终取代全部组的概率。</p></div>
+          </div>
+
+          <h4>为什么组内方向一定不利于合作</h4>
+          <p>在第 $g$ 个组内，令合作者比例为 $x_g$。完全混合的 donation game 给出</p>
+          $$\pi_C^{(g)}=bx_g-c,\qquad \pi_D^{(g)}=bx_g,$$
+          $$\boxed{\dot x_g=x_g(1-x_g)(\pi_C^{(g)}-\pi_D^{(g)})=-c\,x_g(1-x_g)&lt;0}.$$
+          <p>当 $0&lt;x_g&lt;1$ 时，D 与 C 获得同样的邻居收益 $bx_g$，D 少付成本 $c$，所以组内合作率下降。</p>
+
+          <h4>为什么组间方向有利于合作组</h4>
+          <p>第 $g$ 组的平均博弈收益为</p>
+          $$\bar\pi_g=x_g\pi_C^{(g)}+(1-x_g)\pi_D^{(g)}=x_g(b-c).$$
+          <p>因为 $b&gt;c$，</p>
+          $$\boxed{\frac{d\bar\pi_g}{dx_g}=b-c&gt;0}.$$
+          <p>合作率更高的组平均适应度更高，达到容量并分裂的速度更快。两层 Price 分解中的组间项为</p>
+          $$\operatorname{Cov}_g(x_g,\bar\pi_g)=(b-c)\operatorname{Var}_g(x_g)&gt;0,$$
+          <p>只要组间仍有合作率差异，组间选择就推动全局合作增加。</p>
+
+          <div class="phase-panel" aria-label="群体选择两层过程演示">
+            <div class="phase-head"><strong>组内侵蚀与组间分裂</strong><div class="phase-controls"><div class="control"><label for="groupStrength">组间强度</label><input id="groupStrength" type="range" min="0" max="1" step="0.1" value="0.6"><output id="groupStrengthOut">0.6</output></div></div></div>
+            <canvas id="groupCanvas" height="330" aria-label="多个群组中合作比例变化与合作组分裂的动态示意"></canvas>
+            <div class="network-status"><strong id="groupVerdict">组内 D 扩张；高合作组周期性分裂</strong><div class="network-legend"><span><i class="legend-dot c"></i>合作 C</span><span><i class="legend-dot d"></i>背叛 D</span></div></div>
+            <div class="phase-caption">动画展示两种方向相反的微观事件。它是机制示意，不替代弱选择下的固定概率计算。</div>
+          </div>
+
+          <details open><summary>完整推导：嵌套 Moran 过程怎样得到群体选择阈值</summary><div class="details-body">
+            <div class="derivation-sequence">
+              <div class="math-step"><h4>定义组内 Moran 更新</h4><p>一个大小为 $n$ 的组中有 $i$ 个 C。每一步先按适应度比例选择繁殖者，再等概率选择一个个体死亡。转移概率为</p>$$T_i^+=\frac{iF_C}{iF_C+(n-i)F_D}\frac{n-i}{n},$$ $$T_i^-=\frac{(n-i)F_D}{iF_C+(n-i)F_D}\frac{i}{n}.$$<p>因为组内 $F_D&gt;F_C$，所以 $T_i^-/T_i^+=F_D/F_C&gt;1$，随机游走向较少合作的方向偏移。</p></div>
+              <div class="math-step"><h4>嵌套第二层 Moran 过程</h4><p>组内繁殖使组达到容量 $n$ 后，以小概率 $\eta$ 分裂成两个组；系统随机淘汰另一组，使组数保持 $m$。稀有分裂使“先在组内固定、再在组间固定”成为良好近似。</p></div>
+              <div class="math-step"><h4>写出两个弱选择固定概率</h4><p>Nowak 的补充推导给出</p>$$\phi_C=\frac1n\left[1-\frac{\omega}{2}(b+cn-c)\right],$$ $$\Phi_C=\frac1m\left[1+\frac{\omega}{2}(b-c)(m-1)\right].$$<p>$\phi_C&lt;1/n$ 表明组内选择压低 C；$\Phi_C&gt;1/m$ 表明合作组在组间受偏好。</p></div>
+              <div class="math-step"><h4>相乘得到全系统固定概率</h4>$$\rho_C=\phi_C\Phi_C.$$<p>保留 $O(\omega)$ 并忽略 $O(\omega^2)$：</p>$$\rho_C=\frac1{nm}\left\{1+\frac\omega2\left[b(m-2)-c(m+n-2)\right]\right\}.$$</div>
+              <div class="math-step"><h4>与中性基线比较</h4><p>选择有利于单个 C 固定要求 $\rho_C&gt;1/(nm)$，所以</p>$$\frac bc&gt;\frac{m+n-2}{m-2}=1+\frac{n}{m-2}.$$<p>当组数 $m$ 较大时，得到常用近似</p>$$\boxed{\frac bc&gt;1+\frac nm}.$$</div>
+            </div>
+          </div></details>
+          <div class="meaning"><strong>现实含义：</strong>$n$ 越大，背叛者有更多时间在组内扩张；$m$ 越大，系统保留的组间差异越丰富，合作组更有机会通过分裂扩散。迁移会抹平组间差异，因此含迁移模型的条件更严格。该阈值属于稀有组分裂、弱选择和特定 Moran 更新，不能直接套用于任意组织。</div>
         </div>
 
-        <div class="plain-note"><strong>五种机制的共同点：</strong>它们都改变了合作成本与合作收益在选择过程中的相关性。亲缘选择依靠类型相关，直接互惠依靠同一关系的延续，间接互惠依靠信息传播，网络互惠依靠局部聚集，群体选择依靠选择层级。</div>
-        <p class="source-line">核心来源：Axelrod (1984), <a href="https://books.google.com/books?id=NJZBCGbNs98C" target="_blank" rel="noopener"><em>The Evolution of Cooperation</em></a>；Nowak (2006), <a href="https://doi.org/10.1126/science.1133755" target="_blank" rel="noopener"><em>Science</em> 314, 1560–1563</a>；Ohtsuki et al. (2006), <a href="https://doi.org/10.1038/nature04605" target="_blank" rel="noopener"><em>Nature</em> 441, 502–505</a>。</p>
-      </section>
-
-      <section id="abm" class="chapter" aria-labelledby="abm-title">
-        <div class="chapter-mark">04 · 1992 onward · 方法</div>
-        <h2 id="abm-title">ABM：显式模拟主体及其局部互动</h2>
-        <p class="chapter-lede">Agent-Based Modeling（基于主体的建模）把系统表示为一组可区分的 Agent。每个 Agent 具有状态，按照局部规则互动和更新；研究者从大量微观更新中统计合作率、空间相关、固定概率和吸收时间等宏观结果。</p>
-
-        <h3>一个 ABM 至少要说明四部分</h3>
-        <p><strong>主体状态</strong>包括策略、记忆、资源、学习参数等；<strong>交互结构</strong>规定谁与谁博弈，可以是完全混合、格点、图或超图；<strong>收益与更新规则</strong>规定局部结果如何引起策略变化；<strong>观测指标</strong>规定模型输出对应哪一种理论结论。ABM 的核心结构可以写成以下循环。</p>
-
-        <div class="abm-flow">
-          <div class="abm-step"><h4>初始化主体与结构</h4><p>给定 $N$ 个 Agent、策略集合 $\mathcal S$、初始状态和交互结构 $G$。同时记录网络生成方法、边界条件和随机种子。</p></div>
-          <div class="abm-step"><h4>计算局部博弈收益</h4><p>若 $g$ 表示一条边或一个群组，主体 $i$ 的累计收益可写为 $\Pi_i(t)=\sum_{g\ni i}u_i(s_i,\mathbf s_{g\setminus i};\theta_g)$。收益是否按度数归一化必须明确。</p></div>
-          <div class="abm-step"><h4>执行策略更新</h4><p>常用异步 Fermi 规则为</p>$$\Pr(s_i\leftarrow s_j)=\frac{1}{1+\exp[-\beta(\Pi_j-\Pi_i)]}.$$<p>再以概率 $\mu$ 加入突变或探索。同步更新与异步更新会形成不同的相关结构，因此属于模型机制。</p><div class="variable-note"><span>$\Pi_i,\Pi_j$：焦点主体和参照主体的收益</span><span>$\beta$：选择强度</span><span>$\mu$：突变或探索概率</span></div></div>
-          <div class="abm-step"><h4>重复并统计宏观量</h4><p>除 $x_C(t)=N^{-1}\sum_i\mathbb 1(s_i=C)$ 外，还应记录 $CC$ 边比例、团簇尺寸、固定概率、吸收时间和不同初值下的稳态。多随机种子重复用于估计不确定性。</p></div>
-        </div>
-
-        <details><summary>数学补充：有限人口为什么要看固定概率？</summary><div class="details-body"><p>若群体中有 $i$ 个合作者时，数量增加或减少一个的概率分别为 $T_i^+$ 与 $T_i^-$，从单个合作者出发最终固定的概率为</p>$$\rho_1=\left[1+\sum_{k=1}^{N-1}\prod_{j=1}^{k}\frac{T_j^-}{T_j^+}\right]^{-1}.$$<p>中性漂变的基线为 $1/N$。因此“选择有利于合作”常用 $\rho_1&gt;1/N$ 判断。它与某一时刻合作率较高、长期平均合作率较高是三种不同结论。</p><div class="variable-note"><span>$T_i^+,T_i^-$：合作者数量增减一个的转移概率</span><span>$\rho_1$：单个合作者的固定概率</span><span>$N$：有限人口规模</span></div></div></details>
-
-        <h3>经典文献：Nowak 与 May（1992）的空间博弈</h3>
-        <p>Nowak 与 May 把 Always Cooperate 和 Always Defect 放在二维格点上。每个主体只与局部邻居进行囚徒困境互动，累加本轮收益；随后每个位置采用自己或邻域中最高收益者的策略。主体没有声誉和记忆，更新规则也接近确定性。</p>
-        <p>模型产生持续变化的合作与背叛团簇。团簇内部的合作者能从多个合作邻居获得收益，孤立合作者则很快被利用。背叛策略主要沿团簇边界扩张；进入合作区后，它周围的合作邻居减少，累计收益优势也会下降。这个结果说明，全局频率 $x_C$ 无法单独表示空间相关性，至少还要追踪相邻策略组合或直接模拟空间位置。</p>
-        <p>论文的定量结果依赖同步更新、局部邻域和“复制最高收益者”等设定。后续研究改用异步更新、噪声和不同拓扑后，图样和阈值会变化。经典贡献在于证明了局部结构本身足以改变合作演化结果。</p>
-        <p class="source-line">方法背景：Bonabeau (2002), <a href="https://doi.org/10.1073/pnas.082080899" target="_blank" rel="noopener"><em>PNAS</em> 99, 7280–7287</a>。经典空间模型：Nowak &amp; May (1992), <a href="https://doi.org/10.1038/359826a0" target="_blank" rel="noopener"><em>Nature</em> 359, 826–829</a>。</p>
+        <div class="plain-note"><strong>五种机制的共同数学结构：</strong>它们都让帮助收益 $b$ 以某种概率或相关度重新回到合作类型。亲缘选择用 $r$，直接互惠用 $\delta$，间接互惠用 $q$，网络互惠用局部结构系数，群体选择用组间方差与分裂过程。</div>
+        <p class="source-line">核心来源：Hamilton (1964)；Nowak &amp; Sigmund (1998)；Nowak (2006), <a href="https://doi.org/10.1126/science.1133755" target="_blank" rel="noopener"><em>Science</em> 314, 1560–1563</a> 及其 <a href="https://www.cs.vu.nl/~eliens/sg/local/theory/principle-cooperation.pdf" target="_blank" rel="noopener">Supporting Online Material</a>；Ohtsuki et al. (2006), <a href="https://doi.org/10.1038/nature04605" target="_blank" rel="noopener"><em>Nature</em> 441, 502–505</a>。</p>
       </section>
 
       <section id="frontier" class="chapter" aria-labelledby="frontier-title">
-        <div class="chapter-mark">05 · 2021 · 单篇文献深读</div>
+        <div class="chapter-mark">04 · 2021 · 单篇文献深读</div>
         <h2 id="frontier-title">高阶公共品博弈：EGT 与 ABM 的完整连接</h2>
         <p class="chapter-lede">Alvarez-Rodriguez 等人在 <em>Nature Human Behaviour</em> 发表的 <em>Evolutionary dynamics of higher-order interactions in social networks</em>，研究多人互动的结构如何改变合作阈值。论文把公共品博弈写在超图上，以复制动态给出解析基线，用有限主体模拟检验结构异质性，再把模型用于科学合作网络。</p>
 
@@ -1004,7 +1074,7 @@
       </section>
 
       <section id="epilogue" class="chapter" aria-labelledby="epilogue-title">
-        <div class="chapter-mark">06 · Epilogue</div>
+        <div class="chapter-mark">05 · Epilogue</div>
         <h2 id="epilogue-title">结论：合作能否维持取决于竞争环境</h2>
         <p class="chapter-lede">演化选择比较相对收益。合作能否维持，取决于收益如何产生、合作收益能否回到合作类型，以及收益差通过什么规则转化为策略变化。</p>
 
@@ -1036,11 +1106,12 @@
       </section>
 
       <section id="references" class="chapter" aria-labelledby="references-title">
-        <div class="chapter-mark">07 · Primary references</div>
+        <div class="chapter-mark">06 · Primary references</div>
         <h2 id="references-title">按时间排序的核心文献</h2>
-        <p class="chapter-lede">优先链接 DOI 或出版方页面。核心阈值与高阶公共品博弈部分已按原始论文复核；检索截止 2026-08-08。</p>
+        <p class="chapter-lede">优先链接 DOI 或出版方页面。五种合作阈值与高阶公共品博弈部分已按原始论文及补充材料复核；检索截止 2026-08-09。</p>
         <ol class="reference-list">
           <li>Hamilton, W. D. (1964). The genetical evolution of social behaviour. <em>Journal of Theoretical Biology</em>. <a href="https://doi.org/10.1016/0022-5193(64)90038-4" target="_blank" rel="noopener">DOI</a></li>
+          <li>Price, G. R. (1970). Selection and covariance. <em>Nature</em> 227, 520–521. <a href="https://doi.org/10.1038/227520a0" target="_blank" rel="noopener">DOI</a></li>
           <li>Maynard Smith, J. &amp; Price, G. R. (1973). The Logic of Animal Conflict. <em>Nature</em> 246, 15–18. <a href="https://doi.org/10.1038/246015a0" target="_blank" rel="noopener">DOI</a></li>
           <li>Taylor, P. D. &amp; Jonker, L. B. (1978). Evolutionarily Stable Strategies and Game Dynamics. <em>Mathematical Biosciences</em> 40, 145–156. <a href="https://doi.org/10.1016/0025-5564(78)90077-9" target="_blank" rel="noopener">DOI</a></li>
           <li>Axelrod, R. &amp; Hamilton, W. D. (1981). The Evolution of Cooperation. <em>Science</em> 211, 1390–1396. <a href="https://doi.org/10.1126/science.7466396" target="_blank" rel="noopener">DOI</a></li>
@@ -1048,9 +1119,11 @@
           <li>Axelrod, R. (1984). <em>The Evolution of Cooperation</em>. Basic Books. <a href="https://books.google.com/books?id=NJZBCGbNs98C" target="_blank" rel="noopener">Book record</a></li>
           <li>Nowak, M. A. &amp; May, R. M. (1992). Evolutionary games and spatial chaos. <em>Nature</em> 359, 826–829. <a href="https://doi.org/10.1038/359826a0" target="_blank" rel="noopener">DOI</a></li>
           <li>Hofbauer, J. &amp; Sigmund, K. (1998). <em>Evolutionary Games and Population Dynamics</em>. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9781139173179" target="_blank" rel="noopener">DOI</a></li>
+          <li>Nowak, M. A. &amp; Sigmund, K. (1998). Evolution of indirect reciprocity by image scoring. <em>Nature</em> 393, 573–577. <a href="https://doi.org/10.1038/31225" target="_blank" rel="noopener">DOI</a></li>
           <li>Bonabeau, E. (2002). Agent-based modeling: Methods and techniques for simulating human systems. <em>PNAS</em> 99, 7280–7287. <a href="https://doi.org/10.1073/pnas.082080899" target="_blank" rel="noopener">DOI</a></li>
           <li>Santos, F. C. &amp; Pacheco, J. M. (2005). Scale-Free Networks Provide a Unifying Framework for the Emergence of Cooperation. <em>Physical Review Letters</em> 95, 098104. <a href="https://doi.org/10.1103/PhysRevLett.95.098104" target="_blank" rel="noopener">DOI</a></li>
           <li>Ohtsuki, H., Hauert, C., Lieberman, E. &amp; Nowak, M. A. (2006). A simple rule for the evolution of cooperation on graphs and social networks. <em>Nature</em> 441, 502–505. <a href="https://doi.org/10.1038/nature04605" target="_blank" rel="noopener">DOI</a></li>
+          <li>Traulsen, A. &amp; Nowak, M. A. (2006). Evolution of cooperation by multilevel selection. <em>PNAS</em> 103, 10952–10955. <a href="https://doi.org/10.1073/pnas.0602530103" target="_blank" rel="noopener">DOI</a></li>
           <li>Nowak, M. A. (2006). Five Rules for the Evolution of Cooperation. <em>Science</em> 314, 1560–1563. <a href="https://doi.org/10.1126/science.1133755" target="_blank" rel="noopener">DOI</a></li>
           <li>Alvarez-Rodriguez, U. et al. (2021). Evolutionary dynamics of higher-order interactions in social networks. <em>Nature Human Behaviour</em> 5, 586–595. <a href="https://doi.org/10.1038/s41562-020-01024-1" target="_blank" rel="noopener">DOI</a></li>
         </ol>
@@ -1060,7 +1133,7 @@
   </div>
 
   <footer class="footer">
-    <div class="wide footer-inner"><span>合作与竞争的演化博弈论</span><span>EGT × ABM · 1973–2021</span></div>
+    <div class="wide footer-inner"><span>合作与竞争的演化博弈论</span><span>EGT × ABM · 1964–2021</span></div>
   </footer>
 
   <script>
@@ -1072,7 +1145,7 @@
       if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
 
       const progress = document.getElementById('progress');
-      const navLinks = Array.from(document.querySelectorAll('.chapter-nav a'));
+      const navLinks = Array.from(document.querySelectorAll('.topnav a'));
       const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
       function updateScrollUI() {
         const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -1232,6 +1305,103 @@
         window.requestAnimationFrame(animateNetworkDemo);
       }
 
+      const groupCanvas = document.getElementById('groupCanvas');
+      const groupStrength = document.getElementById('groupStrength');
+      const groupStrengthOut = document.getElementById('groupStrengthOut');
+      const groupVerdict = document.getElementById('groupVerdict');
+      const groupCount = 6, groupSize = 12;
+      let groupStates = [], groupTick = 0, groupLast = 0, groupFlash = null;
+
+      function resetGroupDemo() {
+        const initialCounts = [11, 9, 8, 6, 4, 2];
+        groupStates = initialCounts.map((count, groupIndex) =>
+          Array.from({ length: groupSize }, (_, index) => ((index * 5 + groupIndex * 3) % groupSize) < count)
+        );
+        groupTick = 0;
+        groupFlash = null;
+      }
+
+      function groupCoopCount(group) { return group.reduce((sum, state) => sum + Number(state), 0); }
+
+      function updateGroupDemo(now) {
+        if (!groupCanvas) return;
+        const strength = Number(groupStrength.value);
+        const groupIndex = groupTick % groupCount;
+        const cooperators = groupStates[groupIndex].map((state, index) => state ? index : -1).filter(index => index >= 0);
+        const defectors = groupStates[groupIndex].map((state, index) => !state ? index : -1).filter(index => index >= 0);
+        if (cooperators.length && defectors.length) {
+          const converted = cooperators[(groupTick * 3 + groupIndex) % cooperators.length];
+          groupStates[groupIndex][converted] = false;
+        }
+
+        const splitInterval = Math.max(2, Math.round(9 - strength * 7));
+        if (strength > 0 && groupTick > 0 && groupTick % splitInterval === 0) {
+          const counts = groupStates.map(groupCoopCount);
+          const source = counts.indexOf(Math.max(...counts));
+          const target = counts.lastIndexOf(Math.min(...counts));
+          if (source !== target) {
+            groupStates[target] = groupStates[source].map((state, index) => index === (groupTick + target) % groupSize ? !state : state);
+            groupFlash = { source, target, at: now };
+          }
+        }
+        groupTick += 1;
+        if (groupTick > 70 || groupStates.every(group => groupCoopCount(group) === 0)) resetGroupDemo();
+      }
+
+      function drawGroupDemo(now = 0) {
+        if (!groupCanvas) return;
+        const strength = Number(groupStrength.value);
+        groupStrengthOut.value = strength.toFixed(1);
+        groupVerdict.textContent = strength >= .5
+          ? '组内 D 扩张；高合作组较频繁分裂并替换低合作组'
+          : '组内 D 扩张更快；组间复制不足以持续保存合作差异';
+        const rect = groupCanvas.getBoundingClientRect();
+        const W = rect.width, H = 330;
+        if (!W) return;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        groupCanvas.width = Math.round(W * dpr); groupCanvas.height = Math.round(H * dpr);
+        const ctx = groupCanvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        const columns = W < 620 ? 2 : 3;
+        const rows = Math.ceil(groupCount / columns);
+        const gap = W < 620 ? 10 : 16;
+        const outerX = 22, outerY = 20;
+        const boxW = (W - outerX * 2 - gap * (columns - 1)) / columns;
+        const boxH = (H - outerY * 2 - gap * (rows - 1)) / rows;
+        groupStates.forEach((group, groupIndex) => {
+          const col = groupIndex % columns, row = Math.floor(groupIndex / columns);
+          const x = outerX + col * (boxW + gap), y = outerY + row * (boxH + gap);
+          const flashAge = groupFlash ? now - groupFlash.at : Infinity;
+          const highlighted = groupFlash && flashAge < 1000 && (groupIndex === groupFlash.source || groupIndex === groupFlash.target);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = css('--surface-glass');
+          ctx.strokeStyle = highlighted ? css('--blue') : css('--line');
+          ctx.lineWidth = highlighted ? 2 : 1;
+          ctx.beginPath(); ctx.roundRect(x, y, boxW, boxH, 13); ctx.fill(); ctx.stroke();
+          const count = groupCoopCount(group);
+          ctx.font = '700 11px ui-sans-serif, system-ui'; ctx.textAlign = 'left'; ctx.fillStyle = css('--muted');
+          ctx.fillText(`组 ${groupIndex + 1}   x=${(count / groupSize).toFixed(2)}`, x + 12, y + 18);
+          const dotAreaTop = y + 31, dotAreaHeight = boxH - 42;
+          const dotCols = 6, dotRows = 2;
+          group.forEach((state, index) => {
+            const dotCol = index % dotCols, dotRow = Math.floor(index / dotCols);
+            const px = x + 15 + dotCol * ((boxW - 30) / (dotCols - 1));
+            const py = dotAreaTop + dotRow * Math.max(18, dotAreaHeight / Math.max(1, dotRows - 1));
+            ctx.fillStyle = state ? '#f4ba8e' : '#6a3a13';
+            ctx.strokeStyle = state ? '#f4ba8e' : '#8a7160'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(px, py, Math.max(3.6, Math.min(5.3, boxW * .025)), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      function animateGroupDemo(now) {
+        if (!groupLast) groupLast = now;
+        if (now - groupLast > 680) { updateGroupDemo(now); groupLast = now; }
+        drawGroupDemo(now);
+        window.requestAnimationFrame(animateGroupDemo);
+      }
+
       const evoCanvas = document.getElementById('evolutionCanvas');
       const evoReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const evoCols = 7, evoRows = 7;
@@ -1381,6 +1551,11 @@
         if (evoReduceMotion) drawNetworkDemo(0);
         else window.requestAnimationFrame(animateNetworkDemo);
       }
+      resetGroupDemo();
+      if (groupCanvas) {
+        if (evoReduceMotion) drawGroupDemo(0);
+        else window.requestAnimationFrame(animateGroupDemo);
+      }
 
       toggle.addEventListener('click', function () {
         root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -1388,13 +1563,15 @@
         drawPhase();
         drawEvolution(performance.now());
         drawNetworkDemo(performance.now());
+        drawGroupDemo(performance.now());
       });
       bInput.addEventListener('input', drawPhase); cInput.addEventListener('input', drawPhase);
       const snowdriftDetails = document.getElementById('snowdriftDetails');
       if (snowdriftDetails) snowdriftDetails.addEventListener('toggle', function () { if (snowdriftDetails.open) drawPhase(); });
       if (networkRatio) networkRatio.addEventListener('input', function () { resetNetworkDemo(); drawNetworkDemo(performance.now()); });
       if (networkDegree) networkDegree.addEventListener('input', function () { resetNetworkDemo(); drawNetworkDemo(performance.now()); });
-      window.addEventListener('resize', function () { drawPhase(); drawEvolution(performance.now()); drawNetworkDemo(performance.now()); });
+      if (groupStrength) groupStrength.addEventListener('input', function () { resetGroupDemo(); drawGroupDemo(performance.now()); });
+      window.addEventListener('resize', function () { drawPhase(); drawEvolution(performance.now()); drawNetworkDemo(performance.now()); drawGroupDemo(performance.now()); });
       drawPhase(); updateScrollUI();
     }());
   </script>
